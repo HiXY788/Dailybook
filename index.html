@@ -1022,6 +1022,51 @@
     }
 
     /* Responsive Breakpoints */
+    @media (max-width: 600px) {
+      .container {
+        padding: var(--space-2) var(--space-2) var(--space-6);
+      }
+      .card {
+        padding: var(--space-3) var(--space-2);
+      }
+      .cal-grid {
+        gap: 3px;
+      }
+      .cal-weekday {
+        font-size: 11px;
+        padding: 3px 0;
+      }
+      .cal-cell {
+        min-height: 30px;
+        padding: 2px 1px;
+        border-radius: 6px;
+        font-size: 10.5px;
+      }
+      .cal-dots {
+        min-height: 3px;
+        gap: 1.5px;
+      }
+      .cal-dot {
+        width: 3.5px;
+        height: 3.5px;
+      }
+      .legend {
+        gap: 8px;
+        font-size: 11px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .cal-cell {
+        min-height: 26px;
+        font-size: 9.5px;
+      }
+      .legend {
+        gap: 6px;
+        font-size: 10px;
+      }
+    }
+
     @media (min-width: 768px) {
       .header-inner {
         flex-direction: row;
