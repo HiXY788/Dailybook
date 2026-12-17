@@ -1,0 +1,4119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>生活手帐</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #fef6f2 0%, #fcf0f4 40%, #f3f6fa 100%);
+      --glass-surface: rgba(255, 255, 255, 0.72);
+      --glass-surface-dense: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.45);
+      --border: #ebdcd0;
+      --border-strong: #dcbfae;
+      --ink: #443c37;
+      --ink-soft: #6e6158;
+      --muted: #a69488;
+
+      --diary: #ff8e7a;
+      --diary-bg: rgba(255, 142, 122, 0.12);
+      --diary-border: rgba(255, 142, 122, 0.35);
+
+      --finance: #4fa087;
+      --finance-bg: rgba(79, 160, 135, 0.12);
+      --finance-border: rgba(79, 160, 135, 0.35);
+      --expense: #ec6d62;
+      --expense-bg: rgba(236, 109, 98, 0.12);
+
+      --period: #ec7391;
+      --period-bg: rgba(236, 115, 145, 0.12);
+      --period-border: rgba(236, 115, 145, 0.35);
+      --ovulation: #9d7fe3;
+      --ovulation-bg: rgba(157, 127, 227, 0.12);
+      --fertile: #f0a358;
+      --fertile-bg: rgba(240, 163, 88, 0.12);
+
+      --habit: #6ba3ee;
+      --habit-bg: rgba(107, 163, 238, 0.12);
+      --habit-border: rgba(107, 163, 238, 0.35);
+
+      --danger: #ec6d62;
+      --danger-bg: rgba(236, 109, 98, 0.15);
+      --warn: #f0a358;
+      --warn-bg: rgba(240, 163, 88, 0.15);
+
+      --radius-sm: 10px;
+      --radius: 16px;
+      --radius-lg: 22px;
+      --shadow-sm: 0 2px 4px rgba(68, 60, 55, 0.03);
+      --shadow: 0 8px 32px rgba(166, 148, 136, 0.15), 0 2px 6px rgba(166, 148, 136, 0.08);
+      --shadow-lg: 0 16px 48px rgba(68, 60, 55, 0.18);
+
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+
+      --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Glassmorphism Card Style */
+    .card {
+      background: var(--glass-surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: var(--space-5);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card-soft {
+      background: rgba(255, 255, 255, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: var(--radius-sm);
+      padding: var(--space-4);
+    }
+
+    /* Header Styling */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(254, 246, 242, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(235, 220, 208, 0.5);
+    }
+
+    .header-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: var(--space-3) var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .brand-logo-container {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: transparent;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      background: linear-gradient(135deg, var(--ink) 30%, #ec7391 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .today-pill {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      background: var(--glass-surface);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      padding: 6px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+
+    .nav-tab {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      background: rgba(255, 255, 255, 0.4);
+      border: 1px solid transparent;
+      padding: 8px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-tab:hover {
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--ink);
+    }
+
+    .nav-tab.active {
+      background: #ffffff;
+      color: var(--ink);
+      border-color: var(--border);
+      box-shadow: 0 4px 12px rgba(166, 148, 136, 0.1);
+      font-weight: 700;
+    }
+
+    .nav-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: var(--space-5) var(--space-4) var(--space-8);
+    }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title {
+      margin: 0 0 var(--space-4);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .grid {
+      display: grid;
+      gap: var(--space-4);
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+
+    .grid-2 {
+      grid-template-columns: 1fr;
+    }
+
+    .grid-sidebar {
+      grid-template-columns: 1fr;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:focus-visible { outline: 2px solid var(--diary); outline-offset: 2px; }
+
+    .btn-primary { background: var(--ink); color: #fff; }
+    .btn-primary:hover { background: #554a43; }
+
+    .btn-diary { background: var(--diary); color: #fff; }
+    .btn-diary:hover { background: #ff745c; }
+
+    .btn-finance { background: var(--finance); color: #fff; }
+    .btn-finance:hover { background: #3d8871; }
+
+    .btn-period { background: var(--period); color: #fff; }
+    .btn-period:hover { background: #e35478; }
+
+    .btn-habit { background: var(--habit); color: #fff; }
+    .btn-habit:hover { background: #4f8ee6; }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.6);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.9); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-soft);
+      padding: 6px 12px;
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.5); color: var(--ink); }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--expense);
+      padding: 6px 12px;
+      font-size: 13px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+    }
+    .btn-danger-ghost:hover { background: var(--danger-bg); }
+    .btn-danger-ghost.confirming {
+      background: var(--expense) !important;
+      color: #fff !important;
+      border-color: var(--expense) !important;
+      font-weight: 700;
+    }
+
+    .btn-sm { padding: 6px 12px; font-size: 13px; border-radius: 10px; }
+
+    /* Quick Action Bar */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: var(--space-3);
+    }
+
+    .quick-btn {
+      font: inherit;
+      text-align: left;
+      padding: var(--space-4);
+      border-radius: var(--radius);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-surface);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      transition: all 0.2s;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .quick-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+      background: #ffffff;
+    }
+
+    .quick-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .quick-btn.q-finance .quick-icon { background: var(--finance-bg); color: var(--finance); }
+    .quick-btn.q-finance:hover { border-color: var(--finance-border); }
+
+    .quick-btn.q-diary .quick-icon { background: var(--diary-bg); color: var(--diary); }
+    .quick-btn.q-diary:hover { border-color: var(--diary-border); }
+
+    .quick-btn.q-period .quick-icon { background: var(--period-bg); color: var(--period); }
+    .quick-btn.q-period:hover { border-color: var(--period-border); }
+
+    .quick-btn.q-habit .quick-icon { background: var(--habit-bg); color: var(--habit); }
+    .quick-btn.q-habit:hover { border-color: var(--habit-border); }
+
+    .quick-label { font-weight: 700; font-size: 15px; color: var(--ink); display: block; }
+    .quick-desc { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
+
+    /* KPI Status Cards */
+    .status-card {
+      background: var(--glass-surface);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: var(--space-4) var(--space-5);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .status-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .status-value {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .status-sub {
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+
+    /* Forms */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="month"],
+    select,
+    textarea {
+      font: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      width: 100%;
+      transition: all 0.2s;
+    }
+
+    textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--diary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(255, 142, 122, 0.18);
+    }
+
+    .form-error {
+      font-size: 13px;
+      color: var(--danger);
+      background: var(--danger-bg);
+      padding: 8px 12px;
+      border-radius: 10px;
+      display: none;
+    }
+    .form-error.show { display: block; }
+
+    /* Chips & Selectable Pills */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.6);
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .chip:hover { background: #ffffff; color: var(--ink); }
+
+    .chip.selected {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .chip.selected-diary {
+      background: var(--diary);
+      color: #fff;
+      border-color: var(--diary);
+    }
+
+    .chip.selected-finance {
+      background: var(--finance);
+      color: #fff;
+      border-color: var(--finance);
+    }
+
+    .chip.selected-period {
+      background: var(--period);
+      color: #fff;
+      border-color: var(--period);
+    }
+
+    .chip.add-new {
+      border-style: dashed;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .badge-diary { background: var(--diary-bg); color: var(--diary); }
+    .badge-finance { background: var(--finance-bg); color: var(--finance); }
+    .badge-expense { background: var(--expense-bg); color: var(--expense); }
+    .badge-period { background: var(--period-bg); color: var(--period); }
+    .badge-ovulation { background: var(--ovulation-bg); color: var(--ovulation); }
+    .badge-fertile { background: var(--fertile-bg); color: var(--fertile); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-neutral { background: rgba(255, 255, 255, 0.6); color: var(--ink-soft); }
+    .badge-habit { background: var(--habit-bg); color: var(--habit); }
+
+    /* Segmented Control */
+    .segmented {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.05);
+      padding: 3px;
+      border-radius: 12px;
+    }
+
+    .seg-btn {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: var(--space-6) var(--space-4);
+      color: var(--muted);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .empty-icon {
+      font-size: 32px;
+      margin-bottom: var(--space-2);
+      display: block;
+    }
+
+    .empty-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin: 0 0 4px;
+    }
+
+    .empty-desc {
+      font-size: 13px;
+      margin: 0;
+    }
+
+    /* Alert Banners */
+    .alert-box {
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      line-height: 1.5;
+    }
+
+    .alert-warn {
+      background: var(--warn-bg);
+      border: 1px solid #f6d5a3;
+      color: #92400e;
+    }
+
+    .alert-period {
+      background: var(--period-bg);
+      border: 1px solid var(--period-border);
+      color: #8f3551;
+    }
+
+    /* Diary Entries */
+    .diary-item {
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: var(--radius);
+      padding: var(--space-4);
+      background: rgba(255, 255, 255, 0.5);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .diary-content {
+      margin: 0;
+      white-space: pre-wrap;
+      font-size: 14px;
+      color: var(--ink);
+      line-height: 1.65;
+    }
+
+    .diary-photo {
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      margin-top: 4px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th {
+      text-align: left;
+      padding: 11px 12px;
+      background: rgba(255, 255, 255, 0.5);
+      color: var(--ink-soft);
+      font-weight: 700;
+      font-size: 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.3); }
+    .text-right { text-align: right; }
+
+    /* Calendar */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-3);
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .cal-weekday {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 6px 0;
+    }
+
+    .cal-cell {
+      aspect-ratio: 1 / 0.92;
+      min-height: 46px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.4);
+      padding: 5px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s;
+      font-size: 13px;
+      position: relative;
+    }
+
+    .cal-cell:hover { border-color: var(--ink-soft); background: rgba(255, 255, 255, 0.8); }
+    .cal-cell.empty { border: none; background: transparent; cursor: default; }
+    .cal-cell.today { box-shadow: inset 0 0 0 2px var(--ink); font-weight: 700; }
+    .cal-cell.selected {
+      box-shadow: inset 0 0 0 2.5px var(--diary);
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .cal-cell.p-actual { background: var(--period-bg); border-color: var(--period-border); color: #8f3551; }
+    .cal-cell.p-predicted { background: #fff7fa; border: 1px dashed var(--period); color: var(--period); }
+    .cal-cell.p-ovulation { background: var(--ovulation-bg); border-color: #d6c5f0; color: var(--ovulation); }
+    .cal-cell.p-fertile { background: var(--fertile-bg); border-color: #f3d6b3; color: #9c5f1f; }
+
+    .cal-dots {
+      display: flex;
+      gap: 3px;
+      align-items: center;
+      justify-content: center;
+      min-height: 6px;
+    }
+
+    .cal-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin-top: var(--space-3);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    /* Charts */
+    .donut-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-5);
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 170px;
+      flex: 1;
+    }
+
+    .chart-legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .bar-chart {
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      gap: 10px;
+      height: 180px;
+      padding: 20px 6px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bar-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-pair {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 130px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .bar-col {
+      width: 16px;
+      max-width: 42%;
+      border-radius: 6px 6px 0 0;
+      min-height: 3px;
+      transition: height 0.25s ease;
+    }
+
+    .bar-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Habit view layout */
+    .habit-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-4);
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: var(--radius);
+      transition: all 0.2s;
+    }
+
+    .habit-card.checked {
+      background: rgba(255, 255, 255, 0.85);
+      border-color: var(--habit);
+    }
+
+    .habit-info {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .habit-icon-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .habit-icon-btn:active { transform: scale(0.9); }
+
+    .habit-streak {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .habit-action-check {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid var(--border-strong);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .habit-card.checked .habit-action-check {
+      background: var(--habit);
+      border-color: var(--habit);
+      color: #ffffff;
+    }
+
+    .habit-dot-history {
+      display: flex;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .habit-dot-day {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.08);
+    }
+
+    .habit-dot-day.done {
+      background: var(--habit);
+    }
+
+    /* Golden quote polaroid cards */
+    .quote-box {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 245, 240, 0.8) 100%);
+      border: 1px solid var(--glass-border);
+      padding: var(--space-5);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quote-decor-cat {
+      position: absolute;
+      right: 12px;
+      bottom: -15px;
+      opacity: 0.12;
+      font-size: 72px;
+      pointer-events: none;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(68, 60, 55, 0.35);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--glass-surface-dense);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--glass-border);
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: var(--space-5);
+      animation: fadeIn 0.16s ease;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-4);
+    }
+
+    .modal-title { margin: 0; font-size: 17px; font-weight: 800; }
+
+    .icon-close {
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      color: var(--muted);
+      cursor: pointer;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+    }
+    .icon-close:hover { background: rgba(255, 255, 255, 0.6); color: var(--ink); }
+
+    /* Custom Symptom & Category Modals */
+    .item-list-editor {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      max-height: 200px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    /* Responsive Breakpoints */
+    @media (min-width: 768px) {
+      .header-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .grid-sidebar {
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand-row">
+      <div class="brand">
+        <div class="brand-logo-container">
+          <!-- Highly polished cute cartoon sleeping cat head SVG with no outer circle wrapper background -->
+          <svg viewBox="0 0 100 100" width="38" height="38" xmlns="http://www.w3.org/2000/svg">
+            <!-- Cute ears -->
+            <path d="M22,32 L5,5 L38,18 Z" fill="#ffbca7" stroke="#443c37" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M78,32 L95,5 L62,18 Z" fill="#ffbca7" stroke="#443c37" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M22,32 L12,12 L30,22 Z" fill="#ff8e7a" />
+            <path d="M78,32 L88,12 L70,22 Z" fill="#ff8e7a" />
+            <!-- Face background (Just the head ellipse) -->
+            <ellipse cx="50" cy="58" rx="42" ry="34" fill="#ffffff" stroke="#443c37" stroke-width="3.5"/>
+            <!-- Cute smiling closed eyes -->
+            <path d="M28,53 Q34,47 40,54" stroke="#443c37" stroke-width="3.5" fill="none" stroke-linecap="round" />
+            <path d="M72,53 Q66,47 60,54" stroke="#443c37" stroke-width="3.5" fill="none" stroke-linecap="round" />
+            <!-- Nose -->
+            <polygon points="50,61 46,57 54,57" fill="#ff8e7a" />
+            <!-- Happy kitten mouth -->
+            <path d="M45,63 Q50,66 50,61 Q50,66 55,63" stroke="#443c37" stroke-width="3" fill="none" stroke-linecap="round" />
+            <!-- Blush -->
+            <circle cx="24" cy="62" r="6" fill="#ffa4a4" opacity="0.6"/>
+            <circle cx="76" cy="62" r="6" fill="#ffa4a4" opacity="0.6"/>
+            <!-- Whiskers -->
+            <line x1="18" y1="58" x2="4" y2="56" stroke="#443c37" stroke-width="2" stroke-linecap="round"/>
+            <line x1="18" y1="63" x2="2" y2="64" stroke="#443c37" stroke-width="2" stroke-linecap="round"/>
+            <line x1="82" y1="58" x2="96" y2="56" stroke="#443c37" stroke-width="2" stroke-linecap="round"/>
+            <line x1="82" y1="63" x2="98" y2="64" stroke="#443c37" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">生活手帐</h1>
+        </div>
+      </div>
+      <div class="today-pill num" id="headerToday"></div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="主导航">
+      <button class="nav-tab active" data-view="dashboard">今日总览</button>
+      <button class="nav-tab" data-view="diary"><span class="nav-dot" style="background:var(--diary)"></span>日记</button>
+      <button class="nav-tab" data-view="finance"><span class="nav-dot" style="background:var(--finance)"></span>记账</button>
+      <button class="nav-tab" data-view="period"><span class="nav-dot" style="background:var(--period)"></span>经期</button>
+      <button class="nav-tab" data-view="habits"><span class="nav-dot" style="background:var(--habit)"></span>习惯打卡</button>
+      <button class="nav-tab" data-view="insights">生活日历</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ==================== 1. 今日总览 ==================== -->
+  <section id="view-dashboard" class="view active">
+    <div class="stack">
+      <!-- 顶部状态栏 -->
+      <div class="grid grid-3" id="dashboardStatusCards"></div>
+
+      <!-- PMS / 异常提示区 -->
+      <div id="dashboardAlerts"></div>
+
+      <!-- 一键快捷按钮 -->
+      <div>
+        <div class="quick-actions">
+          <button class="quick-btn q-finance" id="quickFinanceBtn">
+            <span class="quick-icon">RM</span>
+            <span>
+              <span class="quick-label">+ 写一笔账</span>
+              <span class="quick-desc">极速记录今天开销</span>
+            </span>
+          </button>
+          <button class="quick-btn q-diary" id="quickDiaryBtn">
+            <span class="quick-icon">✎</span>
+            <span>
+              <span class="quick-label">+ 记今日心情</span>
+              <span class="quick-desc">心情打卡或写写日记</span>
+            </span>
+          </button>
+          <button class="quick-btn q-period" id="quickPeriodBtn">
+            <span class="quick-icon">✿</span>
+            <span>
+              <span class="quick-label">+ 经期打卡</span>
+              <span class="quick-desc">标记经期及身体症状</span>
+            </span>
+          </button>
+          <button class="quick-btn q-habit" id="quickHabitBtn">
+            <span class="quick-icon">🐾</span>
+            <span>
+              <span class="quick-label">+ 习惯打卡</span>
+              <span class="quick-desc">今天达成的小目标</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 今日卡片 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">今日记录汇总</h2>
+          <span class="badge badge-neutral num" id="todaySummaryDate"></span>
+        </div>
+        <div id="todaySummaryBody"></div>
+      </div>
+
+      <!-- 数据防丢与导入导出备份面板 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">💾 数据防丢备份管家</h2>
+        </div>
+        <div class="stack" style="gap:12px;">
+          <p style="font-size:13px; color:var(--muted); margin:0;">为了防止浏览器缓存清理导致历史手帐数据消失，建议定期备份您的手帐数据 🐾</p>
+          <div class="row" style="gap:10px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="exportDataBtn">📥 备份并导出为文件</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="copyDataBtn">📋 复制备份代码文本</button>
+          </div>
+          <div style="border-top:1px dashed var(--border); padding-top:12px; margin-top:4px;">
+            <span style="font-size:13px; font-weight:700; color:var(--ink-soft); display:block; margin-bottom:8px;">导入恢复备份数据</span>
+            <div class="row" style="gap:10px;">
+              <input type="file" id="importFileInput" accept=".json" style="display:none;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('importFileInput').click()">📂 导入备份文件</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="pasteImportBtn">✍️ 粘贴文本导入</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. 日记模块 ==================== -->
+  <section id="view-diary" class="view">
+    <div class="grid grid-sidebar">
+      <!-- 写日记表单 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">写日记 / 极速心情打卡</h2>
+        </div>
+        <form id="diaryForm" class="stack">
+          <input type="hidden" id="diaryEditId">
+          <div class="form-grid">
+            <div class="field">
+              <label for="diaryDate">日期</label>
+              <input type="date" id="diaryDate" required>
+            </div>
+            <div class="field">
+              <label for="diaryCustomTag">添加自定义标签（可选）</label>
+              <div class="row" style="gap:6px;flex-wrap:nowrap;">
+                <input type="text" id="diaryCustomTag" placeholder="如：阅读、约会">
+                <button type="button" class="btn btn-secondary btn-sm" id="addCustomTagBtn">添加</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>今日心情（必选）</label>
+            <div class="chip-group" id="diaryMoodChips"></div>
+          </div>
+
+          <div class="field">
+            <label>标签（可多选）</label>
+            <div class="chip-group" id="diaryTagChips"></div>
+          </div>
+
+          <div class="field">
+            <label for="diaryContent">日记内容（不想写长文时可留空，仅做心情打卡）</label>
+            <textarea id="diaryContent" placeholder="记录今天发生的事、小确幸或此刻的想法..."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="diaryPhoto">添加一张日常照片（可选）</label>
+            <input type="file" id="diaryPhoto" accept="image/*">
+            <div id="diaryPhotoPreview" style="display:none;margin-top:6px;"></div>
+          </div>
+
+          <div class="form-error" id="diaryError"></div>
+
+          <div class="row-between">
+            <button type="button" class="btn btn-ghost btn-sm" id="diaryCancelEditBtn" style="display:none;">取消编辑</button>
+            <button type="submit" class="btn btn-diary" id="diarySubmitBtn">保存日记</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 日记列表与搜索 -->
+      <div class="stack">
+        <!-- 抽取金句盲盒 -->
+        <div class="quote-box" id="goldQuotePanel">
+          <div class="quote-decor-cat">🐱</div>
+          <div class="stack" style="gap: var(--space-2);">
+            <strong style="font-size:14px;color:var(--diary);">✨ 每日金句盲盒</strong>
+            <p id="goldQuoteContent" style="font-style: italic; font-size:15px; margin:4px 0 0 0; line-height: 1.6; font-weight:600; color:var(--ink);"></p>
+            <span id="goldQuoteSource" style="font-size:12px; color:var(--muted); text-align:right; display:block;"></span>
+            <div class="row" style="margin-top:6px; gap:8px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="drawQuoteBtn">🐱 重新开箱</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="manageQuotesBtn">📝 管理金句</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 那年今日 -->
+        <div id="onThisDayContainer"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">往期日记</h2>
+            <div class="row" style="gap:8px;">
+              <button type="button" class="btn btn-diary btn-sm" id="randomEntryBtn">🎲 随机翻一篇</button>
+              <span class="badge badge-diary num" id="diaryCountBadge">0 篇</span>
+            </div>
+          </div>
+          <div class="form-grid" style="margin-bottom: var(--space-4);">
+            <input type="text" id="diarySearch" placeholder="搜索关键词或标签...">
+            <select id="diaryMoodFilter">
+              <option value="">全部心情</option>
+            </select>
+          </div>
+          <div class="stack" id="diaryList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. 记账模块 ==================== -->
+  <section id="view-finance" class="view">
+    <div class="stack">
+      <!-- 顶部月份与收支概览 -->
+      <div class="row-between">
+        <div class="row">
+          <h2 class="section-title" style="margin:0;">账本总览</h2>
+          <input type="month" id="financeMonthPicker" style="width:auto;">
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn-secondary btn-sm" id="openAccountsModalBtn">管理账户</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="openRecurringModalBtn">周期账单</button>
+        </div>
+      </div>
+
+      <div class="grid grid-3" id="financeKpiCards"></div>
+
+      <!-- 记账总览/大头分析 -->
+      <div class="card" id="financeSummaryCard" style="background: linear-gradient(135deg, rgba(255,255,255,0.8), rgba(253,240,230,0.8));">
+        <div class="card-header" style="margin-bottom: var(--space-2);">
+          <h3 class="card-title">👑 本月消费大头分析</h3>
+        </div>
+        <div id="financeSummaryBody"></div>
+      </div>
+
+      <!-- 资产面板（月度预算已被取消） -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">多账户资产</h3>
+          <span class="badge badge-finance num" id="totalAssetsBadge">总资产 RM 0.00</span>
+        </div>
+        <div id="accountsPanel"></div>
+      </div>
+
+      <!-- 3 秒记账 + 可视化图表 -->
+      <div class="grid grid-sidebar">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">3 秒记账</h3>
+            <div class="segmented" id="txTypeSwitch">
+              <button type="button" class="seg-btn active" data-type="expense">支出</button>
+              <button type="button" class="seg-btn" data-type="income">收入</button>
+            </div>
+          </div>
+
+          <form id="financeForm" class="stack">
+            <div class="form-grid">
+              <div class="field">
+                <label for="txAmount">金额 (RM)</label>
+                <input type="number" id="txAmount" step="0.01" min="0.01" placeholder="0.00" required>
+              </div>
+              <div class="field">
+                <label for="txDate">日期</label>
+                <input type="date" id="txDate" required>
+              </div>
+              <div class="field">
+                <label for="txAccount">账户</label>
+                <select id="txAccount"></select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>分类</label>
+              <div class="chip-group" id="txCategoryChips"></div>
+              <!-- Inline category adder to bypass blocked prompt() -->
+              <div class="row" style="margin-top:8px; gap:6px;">
+                <input type="text" id="newCatInlineInput" placeholder="输入自定义新分类名称..." style="max-width:200px; padding:6px 10px; font-size:13px; border-radius:8px;">
+                <button type="button" class="btn btn-secondary btn-sm" id="newCatInlineBtn">添加分类</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="txNote">备注（可选）</label>
+              <input type="text" id="txNote" placeholder="例如：午饭、打车、买猫零食">
+            </div>
+
+            <div class="form-error" id="txError"></div>
+
+            <div class="row-between">
+              <span style="font-size:12px;color:var(--muted);">记账将自动更新账户余额</span>
+              <button type="submit" class="btn btn-finance">保存这一笔</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">本月支出占比</h3>
+          </div>
+          <div id="expenseDonutPanel"></div>
+        </div>
+      </div>
+
+      <!-- 趋势图 -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">近 6 个月收支趋势</h3>
+          <div class="legend" style="margin:0;">
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--finance)"></span>收入</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--expense)"></span>支出</span>
+          </div>
+        </div>
+        <div id="trendChartPanel"></div>
+      </div>
+
+      <!-- 账单明细 -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">本月账单明细</h3>
+          <div class="row">
+            <select id="txFilterType" style="width:auto;">
+              <option value="">全部类型</option>
+              <option value="expense">仅支出</option>
+              <option value="income">仅收入</option>
+            </select>
+            <select id="txFilterAccount" style="width:auto;">
+              <option value="">全部账户</option>
+            </select>
+          </div>
+        </div>
+        <div id="txTableContainer"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. 经期模块 ==================== -->
+  <section id="view-period" class="view">
+    <div class="stack">
+      <!-- 顶部快捷操作与健康分析 -->
+      <div class="grid grid-3" id="periodKpiCards"></div>
+      <div id="periodHealthAlerts"></div>
+
+      <div class="card">
+        <div class="row-between">
+          <div class="row">
+            <button type="button" class="btn btn-period" id="periodStartTodayBtn">今天大姨妈来了</button>
+            <button type="button" class="btn btn-secondary" id="periodEndTodayBtn">今天大姨妈走了</button>
+            <button type="button" class="btn btn-secondary" id="openManualPeriodBtn">补录历史经期</button>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="openCycleSettingsBtn">周期参数设置</button>
+        </div>
+      </div>
+
+      <!-- 智能经期日历 + 每日症状记录 -->
+      <div class="grid grid-sidebar">
+        <div class="card">
+          <div class="cal-header">
+            <button type="button" class="btn btn-secondary btn-sm" id="periodCalPrev">上个月</button>
+            <h3 class="card-title num" id="periodCalTitle"></h3>
+            <button type="button" class="btn btn-secondary btn-sm" id="periodCalNext">下个月</button>
+          </div>
+          <div class="cal-grid" id="periodCalGrid"></div>
+          <div class="legend">
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--period-bg);border:1px solid var(--period-border)"></span>实际经期</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#fff7fa;border:1px dashed var(--period)"></span>预测经期</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--fertile-bg);border:1px solid #f3d6b3"></span>易孕期</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--ovulation-bg);border:1px solid #d6c5f0"></span>排卵日</span>
+            <span class="legend-item"><span class="cal-dot" style="background:var(--period)"></span>已记症状</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">身体症状记录</h3>
+            <span class="badge badge-period num" id="symptomSelectedDateBadge"></span>
+          </div>
+          <form id="symptomForm" class="stack">
+            <div class="field" style="margin-bottom: 8px;">
+              <label class="row" style="cursor:pointer; gap:10px; user-select:none;">
+                <input type="checkbox" id="symptomPeriodToggle" style="width:20px; height:20px;">
+                <span style="font-weight:700; color:var(--period);">🌸 标记今天为生理期 (姨妈拜访中)</span>
+              </label>
+            </div>
+            <div class="field">
+              <label>经量</label>
+              <div class="chip-group" id="flowChips"></div>
+            </div>
+            <div class="field">
+              <label>痛经程度</label>
+              <div class="chip-group" id="painChips"></div>
+            </div>
+            <div class="field">
+              <label>身体症状（可多选）</label>
+              <div class="chip-group" id="symptomTagChips"></div>
+              <!-- Inline symptom tag adder to bypass blocked prompt() -->
+              <div class="row" style="margin-top:8px; gap:6px;">
+                <input type="text" id="newSymptomInlineInput" placeholder="输入自定义新症状名称..." style="max-width:200px; padding:6px 10px; font-size:13px; border-radius:8px;">
+                <button type="button" class="btn btn-secondary btn-sm" id="newSymptomInlineBtn">添加症状</button>
+              </div>
+            </div>
+            <div class="row-between">
+              <button type="button" class="btn btn-ghost btn-sm" id="clearSymptomBtn">清除当日症状</button>
+              <button type="submit" class="btn btn-period">保存当日记录</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- 历史周期记录 -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">历史经期记录</h3>
+        </div>
+        <div id="periodHistoryContainer"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. 习惯打卡模块 ==================== -->
+  <section id="view-habits" class="view">
+    <div class="stack">
+      <div class="row-between">
+        <h2 class="section-title" style="margin:0;">自律习惯追踪</h2>
+        <button type="button" class="btn btn-habit btn-sm" id="addHabitBtn">➕ 新建打卡习惯</button>
+      </div>
+
+      <!-- 习惯打卡打卡成就统计看板 -->
+      <div class="card" style="background: linear-gradient(135deg, rgba(255,255,255,0.8), rgba(240,248,255,0.8));">
+        <div class="card-header" style="margin-bottom: var(--space-3);">
+          <h3 class="card-title" style="color:var(--habit);">🏆 自律打卡成就统计看板</h3>
+          <span class="badge badge-habit" id="habitsOverallRate">平均完成度: 0%</span>
+        </div>
+        <div class="grid grid-3" style="gap: var(--space-4);" id="habitsStatsRow">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="grid grid-3" id="habitsListContainer"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. 生活日历 ==================== -->
+  <section id="view-insights" class="view">
+    <div class="stack">
+      <!-- 统一日历时间轴 -->
+      <div class="grid grid-sidebar">
+        <div class="card">
+          <div class="cal-header">
+            <button type="button" class="btn btn-secondary btn-sm" id="unifiedCalPrev">上个月</button>
+            <h3 class="card-title num" id="unifiedCalTitle"></h3>
+            <button type="button" class="btn btn-secondary btn-sm" id="unifiedCalNext">下个月</button>
+          </div>
+          <div class="cal-grid" id="unifiedCalGrid"></div>
+          <div class="legend">
+            <span class="legend-item"><span class="cal-dot" style="background:var(--diary);width:8px;height:8px"></span>日记 / 心情</span>
+            <span class="legend-item"><span class="cal-dot" style="background:var(--finance);width:8px;height:8px"></span>账单</span>
+            <span class="legend-item"><span class="cal-dot" style="background:var(--period);width:8px;height:8px"></span>经期 / 症状</span>
+            <span class="legend-item"><span class="cal-dot" style="background:var(--habit);width:8px;height:8px"></span>已完成习惯</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">当日生活全景</h3>
+            <span class="badge badge-neutral num" id="unifiedDateBadge"></span>
+          </div>
+          <div id="unifiedDayDetail" class="stack"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ==================== 通用弹窗 ==================== -->
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title" id="modalTitle"></h3>
+      <button type="button" class="icon-close" id="modalCloseBtn" aria-label="关闭">×</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  /* ==================== 常量与预设 ==================== */
+  const STORAGE_KEY = 'personal_life_journal_v2_cats';
+
+  const MOODS = [
+    { id: 'happy', label: '开心', emoji: '😊', score: 5, color: '#ff8e7a' },
+    { id: 'calm', label: '平静', emoji: '😌', score: 4, color: '#4fa087' },
+    { id: 'grateful', label: '满足', emoji: '🥰', score: 5, color: '#ffa366' },
+    { id: 'tired', label: '疲惫', emoji: '😮‍💨', score: 2, color: '#9e8e81' },
+    { id: 'anxious', label: '焦虑', emoji: '😟', score: 2, color: '#9d7fe3' },
+    { id: 'sad', label: '低落', emoji: '😔', score: 1, color: '#ec7391' }
+  ];
+
+  const DEFAULT_DIARY_TAGS = ['读书', '追剧', '大餐', '运动', '铲屎', '散步', '网购'];
+
+  const DEFAULT_EXPENSE_CATEGORIES = ['餐饮', '交通', '购物', '美妆', '奶茶/娱乐', '医疗', '居家', '猫咪/宠物', '其他'];
+  const DEFAULT_INCOME_CATEGORIES = ['工资', '兼职', '理财', '零花钱', '其他'];
+  const CATEGORY_COLORS = ['#4fa087', '#ff8e7a', '#ec7391', '#f0a358', '#9d7fe3', '#568fcc', '#7fa370', '#c27da1', '#a69488'];
+
+  const FLOW_OPTIONS = ['无', '少', '中', '多'];
+  const PAIN_OPTIONS = ['无痛感', '轻度', '中度', '重度'];
+  const DEFAULT_SYMPTOM_TAGS = ['长痘', '腰酸', '头痛', '乳房胀痛', '情绪敏感', '食欲大增', '疲劳', '想吃甜食', '手脚冰凉'];
+
+  /* ==================== 状态管理 ==================== */
+  const defaultState = () => ({
+    diary: [],
+    customTags: [],
+    transactions: [],
+    accounts: [
+      { id: 'acc_cash', name: '现金', initialBalance: 0 },
+      { id: 'acc_ewallet', name: '电子钱包', initialBalance: 0 }
+    ],
+    customExpenseCategories: [],
+    customIncomeCategories: [],
+    customSymptomTags: [],
+    recurringBills: [],
+    periods: [], // [{ id, startDate: 'YYYY-MM-DD', endDate: 'YYYY-MM-DD' | null }]
+    symptoms: {}, // { 'YYYY-MM-DD': { flow, pain, tags: [] } }
+    cycleSettings: {
+      defaultCycleLength: 28,
+      defaultPeriodLength: 5
+    },
+    quotes: [
+      { id: 'q1', text: '你所热爱的，就是你的生活。', source: '《生活手帐》' },
+      { id: 'q2', text: '猫咪 is 液体，快乐也是。', source: '猫奴日常' },
+      { id: 'q3', text: '把平凡的日子，记录成诗。', source: '手帐物语' },
+      { id: 'q4', text: '阳光温热，岁月静好。今天也要元气满满呀！', source: '元气日常' }
+    ],
+    habits: [] // Start empty as requested ("默认的不需要放")
+  });
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      const ds = defaultState();
+      return Object.assign(ds, parsed, {
+        accounts: parsed.accounts && parsed.accounts.length ? parsed.accounts : ds.accounts,
+        cycleSettings: Object.assign({ defaultCycleLength: 28, defaultPeriodLength: 5 }, parsed.cycleSettings || {}),
+        customExpenseCategories: parsed.customExpenseCategories || [],
+        customIncomeCategories: parsed.customIncomeCategories || [],
+        customSymptomTags: parsed.customSymptomTags || [],
+        quotes: parsed.quotes && parsed.quotes.length ? parsed.quotes : ds.quotes,
+        habits: parsed.habits || []
+      });
+    } catch (e) {
+      return defaultState();
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  let state = loadState();
+
+  /* ==================== 日期与格式化工具 ==================== */
+  function toDateStr(date) {
+    const d = new Date(date);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function parseDate(str) {
+    const [y, m, d] = str.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function addDays(dateStr, days) {
+    const d = parseDate(dateStr);
+    d.setDate(d.getDate() + days);
+    return toDateStr(d);
+  }
+
+  function diffDays(startStr, endStr) {
+    const a = parseDate(startStr);
+    const b = parseDate(endStr);
+    return Math.round((b - a) / 86400000);
+  }
+
+  const TODAY = toDateStr(new Date());
+  const THIS_MONTH = TODAY.slice(0, 7);
+
+  function formatMoney(n) {
+    const val = Number(n) || 0;
+    return 'RM ' + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function formatReadableDate(str) {
+    const d = parseDate(str);
+    const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${weekdays[d.getDay()]}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function uid(prefix) {
+    return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  function getMoodById(id) {
+    return MOODS.find(m => m.id === id) || null;
+  }
+
+  function bindTwoStepDelete(container, onDelete) {
+    container.querySelectorAll('[data-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.classList.contains('confirming')) {
+          onDelete(btn.dataset.del);
+        } else {
+          btn.classList.add('confirming');
+          btn.textContent = '确认?';
+          setTimeout(() => {
+            if (btn.isConnected) {
+              btn.classList.remove('confirming');
+              btn.textContent = '删除';
+            }
+          }, 3000);
+        }
+      });
+    });
+  }
+
+  /* ==================== 周期算法 ==================== */
+  function getSortedPeriods() {
+    return [...state.periods].sort((a, b) => a.startDate.localeCompare(b.startDate));
+  }
+
+  function getCycleAnalytics() {
+    const sorted = getSortedPeriods();
+    const defCycle = state.cycleSettings.defaultCycleLength || 28;
+    const defPeriod = state.cycleSettings.defaultPeriodLength || 5;
+
+    const cycleLengths = [];
+    for (let i = 1; i < sorted.length; i++) {
+      const gap = diffDays(sorted[i - 1].startDate, sorted[i].startDate);
+      if (gap > 10 && gap < 90) cycleLengths.push(gap);
+    }
+
+    const periodLengths = [];
+    sorted.forEach(p => {
+      if (p.endDate) {
+        const len = diffDays(p.startDate, p.endDate) + 1;
+        if (len >= 1 && len <= 15) periodLengths.push(len);
+      }
+    });
+
+    const avgCycle = cycleLengths.length
+      ? Math.round(cycleLengths.reduce((a, b) => a + b, 0) / cycleLengths.length)
+      : defCycle;
+
+    const avgPeriod = periodLengths.length
+      ? Math.round(periodLengths.reduce((a, b) => a + b, 0) / periodLengths.length)
+      : defPeriod;
+
+    const latest = sorted.length ? sorted[sorted.length - 1] : null;
+    let nextStart = null;
+    let ovulationDay = null;
+    let fertileStart = null;
+    let fertileEnd = null;
+    let cycleDayToday = null;
+    let daysUntilNext = null;
+    let isCurrentlyOnPeriod = false;
+    let isPmsWindow = false;
+    let anomalyWarning = null;
+
+    if (latest) {
+      nextStart = addDays(latest.startDate, avgCycle);
+      ovulationDay = addDays(nextStart, -14);
+      fertileStart = addDays(ovulationDay, -5);
+      fertileEnd = addDays(ovulationDay, 1);
+
+      cycleDayToday = diffDays(latest.startDate, TODAY) + 1;
+      daysUntilNext = diffDays(TODAY, nextStart);
+
+      const effectiveEnd = latest.endDate || addDays(latest.startDate, avgPeriod - 1);
+      if (TODAY >= latest.startDate && TODAY <= effectiveEnd && (!latest.endDate || TODAY <= latest.endDate)) {
+        isCurrentlyOnPeriod = true;
+      }
+      if (!isCurrentlyOnPeriod && daysUntilNext >= 0 && daysUntilNext <= 3) {
+        isPmsWindow = true;
+      }
+
+      // 检查异常：最近一次间隔偏离均值 > 7 天，或当前已推迟 > 7 天
+      if (cycleLengths.length >= 2) {
+        const lastGap = cycleLengths[cycleLengths.length - 1];
+        if (Math.abs(lastGap - avgCycle) > 7) {
+          anomalyWarning = `最近一次生理周期为 ${lastGap} 天，与你的平均周期（${avgCycle} 天）相差超过 7 天，建议留意作息。`;
+        }
+      }
+      if (!anomalyWarning && daysUntilNext < -7 && !isCurrentlyOnPeriod) {
+        anomalyWarning = `预计经期已推迟 ${Math.abs(daysUntilNext)} 天，建议关注身体。`;
+      }
+    }
+
+    return {
+      sorted,
+      avgCycle,
+      avgPeriod,
+      hasHistory: sorted.length > 0,
+      latest,
+      nextStart,
+      ovulationDay,
+      fertileStart,
+      fertileEnd,
+      cycleDayToday,
+      daysUntilNext,
+      isCurrentlyOnPeriod,
+      isPmsWindow,
+      anomalyWarning
+    };
+  }
+
+  function getCyclePhaseForDate(dateStr) {
+    const info = getCycleAnalytics();
+    if (!info.hasHistory) return null;
+
+    for (const p of info.sorted) {
+      const end = p.endDate || addDays(p.startDate, info.avgPeriod - 1);
+      if (dateStr >= p.startDate && dateStr <= end) {
+        return { key: 'menstrual', label: '经期中' };
+      }
+    }
+
+    let prev = null;
+    for (const p of info.sorted) {
+      if (p.startDate <= dateStr) prev = p;
+    }
+    if (!prev) return null;
+
+    const dayInCycle = diffDays(prev.startDate, dateStr) + 1;
+    if (dayInCycle < 1 || dayInCycle > info.avgCycle + 14) return null;
+
+    const ovDay = info.avgCycle - 14;
+    if (dayInCycle <= info.avgPeriod) return { key: 'menstrual', label: '经期中' };
+    if (dayInCycle >= ovDay - 2 && dayInCycle <= ovDay + 1) return { key: 'ovulation', label: '排卵期' };
+    if (dayInCycle >= info.avgCycle - 5) return { key: 'pms', label: '经前 PMS 期' };
+    if (dayInCycle < ovDay - 2) return { key: 'follicular', label: '卵泡期' };
+    return { key: 'luteal', label: '黄体期' };
+  }
+
+  // 经期合并/剪切/新建智能打卡算法
+  function togglePeriodDay(dateStr, isCheck) {
+    const sorted = getSortedPeriods();
+    if (isCheck) {
+      const alreadyCovered = sorted.some(p => {
+        const end = p.endDate || p.startDate;
+        return dateStr >= p.startDate && dateStr <= end;
+      });
+      if (!alreadyCovered) {
+        const yesterday = addDays(dateStr, -1);
+        const tomorrow = addDays(dateStr, 1);
+        
+        const prevPeriod = state.periods.find(p => p.endDate === yesterday || (p.endDate === null && p.startDate === yesterday));
+        const nextPeriod = state.periods.find(p => p.startDate === tomorrow);
+        
+        if (prevPeriod && nextPeriod) {
+          prevPeriod.endDate = nextPeriod.endDate || nextPeriod.startDate;
+          state.periods = state.periods.filter(p => p.id !== nextPeriod.id);
+        } else if (prevPeriod) {
+          prevPeriod.endDate = dateStr;
+        } else if (nextPeriod) {
+          nextPeriod.startDate = dateStr;
+        } else {
+          state.periods.push({ id: uid('per'), startDate: dateStr, endDate: dateStr });
+        }
+      }
+    } else {
+      state.periods.forEach((p, idx) => {
+        const end = p.endDate || p.startDate;
+        if (dateStr >= p.startDate && dateStr <= end) {
+          if (p.startDate === dateStr && end === dateStr) {
+            state.periods.splice(idx, 1);
+          } else if (p.startDate === dateStr) {
+            p.startDate = addDays(dateStr, 1);
+          } else if (end === dateStr) {
+            p.endDate = addDays(dateStr, -1);
+          } else {
+            const oldEnd = p.endDate;
+            p.endDate = addDays(dateStr, -1);
+            state.periods.push({
+              id: uid('per'),
+              startDate: addDays(dateStr, 1),
+              endDate: oldEnd
+            });
+          }
+        }
+      });
+    }
+    saveState();
+    renderAll();
+  }
+
+  /* ==================== 财务计算 ==================== */
+  function getAccountBalance(acc) {
+    let bal = Number(acc.initialBalance) || 0;
+    state.transactions.forEach(tx => {
+      if (tx.accountId === acc.id) {
+        bal += tx.type === 'income' ? Number(tx.amount) : -Number(tx.amount);
+      }
+    });
+    return bal;
+  }
+
+  function getMonthlySummary(monthStr) {
+    const list = state.transactions.filter(t => t.date.startsWith(monthStr));
+    let income = 0, expense = 0;
+    const byCat = {};
+    list.forEach(t => {
+      const amt = Number(t.amount) || 0;
+      if (t.type === 'income') income += amt;
+      else {
+        expense += amt;
+        byCat[t.category] = (byCat[t.category] || 0) + amt;
+      }
+    });
+    return { list, income, expense, net: income - expense, byCat };
+  }
+
+  /* ==================== 视图切换 ==================== */
+  let currentView = 'dashboard';
+  const navTabs = document.querySelectorAll('.nav-tab');
+
+  function switchView(viewName) {
+    currentView = viewName;
+    navTabs.forEach(btn => btn.classList.toggle('active', btn.dataset.view === viewName));
+    document.querySelectorAll('.view').forEach(sec => sec.classList.toggle('active', sec.id === 'view-' + viewName));
+    renderAll();
+  }
+
+  navTabs.forEach(btn => {
+    btn.addEventListener('click', () => switchView(btn.dataset.view));
+  });
+
+  /* ==================== 弹窗工具 ==================== */
+  const modalBackdrop = document.getElementById('modalBackdrop');
+  const modalTitleEl = document.getElementById('modalTitle');
+  const modalBodyEl = document.getElementById('modalBody');
+
+  function openModal(title, html, onMount) {
+    modalTitleEl.textContent = title;
+    modalBodyEl.innerHTML = html;
+    modalBackdrop.classList.add('open');
+    if (onMount) onMount(modalBodyEl);
+  }
+
+  function closeModal() {
+    modalBackdrop.classList.remove('open');
+    modalBodyEl.innerHTML = '';
+  }
+
+  document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+  modalBackdrop.addEventListener('click', e => {
+    if (e.target === modalBackdrop) closeModal();
+  });
+
+  /* ==================== 1. 渲染今日总览 ==================== */
+  function renderDashboard() {
+    document.getElementById('headerToday').textContent = formatReadableDate(TODAY);
+    document.getElementById('todaySummaryDate').textContent = TODAY;
+
+    const cycle = getCycleAnalytics();
+    const monthSummary = getMonthlySummary(THIS_MONTH);
+    const todayDiary = state.diary.filter(d => d.date === TODAY);
+    const todayTxs = state.transactions.filter(t => t.date === TODAY);
+    const todaySym = state.symptoms[TODAY];
+
+    // 习惯完成比例
+    const todayDoneHabits = state.habits.filter(h => h.history.includes(TODAY));
+    const habitsCount = state.habits.length;
+    const habitsText = habitsCount > 0 ? `已打卡 ${todayDoneHabits.length}/${habitsCount}` : '无习惯目标';
+
+    // 周期状态卡片
+    let periodVal = '尚未记录';
+    let periodSub = '开启追踪生理期';
+    let periodTag = '';
+    if (cycle.hasHistory) {
+      if (cycle.isCurrentlyOnPeriod) {
+        periodVal = `经期第 ${cycle.cycleDayToday} 天`;
+        periodSub = `平均经期 ${cycle.avgPeriod} 天`;
+        periodTag = '<span class="badge badge-period">经期中</span>';
+      } else if (cycle.daysUntilNext >= 0) {
+        periodVal = `距下次经期 ${cycle.daysUntilNext} 天`;
+        periodSub = `周期第 ${cycle.cycleDayToday} 天 · 预测 ${cycle.nextStart}`;
+        periodTag = cycle.isPmsWindow ? '<span class="badge badge-warn">经前 PMS</span>' : '<span class="badge badge-neutral">状态中</span>';
+      } else {
+        periodVal = `已推迟 ${Math.abs(cycle.daysUntilNext)} 天`;
+        periodSub = `当前第 ${cycle.cycleDayToday} 天`;
+        periodTag = '<span class="badge badge-warn">待记录</span>';
+      }
+    }
+
+    // 预算状态卡片（无预算概念，仅显示总花销）
+    let budgetVal = formatMoney(monthSummary.expense);
+    let budgetSub = `月度总收入：${formatMoney(monthSummary.income)}`;
+    let budgetTag = '<span class="badge badge-finance">本月支出</span>';
+
+    // 今日心情状态卡片
+    let moodVal = '待记录';
+    let moodSub = '记录此刻状态';
+    if (todayDiary.length) {
+      const last = todayDiary[0];
+      const m = getMoodById(last.mood);
+      moodVal = m ? `${m.emoji} ${m.label}` : '已打卡';
+      moodSub = `今日已记 ${todayDiary.length} 条`;
+    }
+
+    document.getElementById('dashboardStatusCards').innerHTML = `
+      <div class="status-card">
+        <div class="status-label"><span>生理周期</span>${periodTag}</div>
+        <div class="status-value num" style="font-size: 21px;">${periodVal}</div>
+        <div class="status-sub">${periodSub}</div>
+      </div>
+      <div class="status-card">
+        <div class="status-label"><span>本月记账</span>${budgetTag}</div>
+        <div class="status-value num" style="font-size: 21px; color:var(--expense)">${budgetVal}</div>
+        <div class="status-sub num">${budgetSub}</div>
+      </div>
+      <div class="status-card">
+        <div class="status-label"><span>今日习惯打卡</span><span class="badge badge-habit">自律</span></div>
+        <div class="status-value num" style="font-size: 21px;">${habitsText}</div>
+        <div class="status-sub">今天的小目标打卡进度</div>
+      </div>
+    `;
+
+    // 提醒区
+    const alerts = [];
+    if (cycle.isPmsWindow) {
+      alerts.push(`<div class="alert-box alert-period"><span>🌸</span><div><strong>经前温和关怀（PMS 期）：</strong>距离下次经期大约还有 ${cycle.daysUntilNext} 天，多关爱自己，放松心情。</div></div>`);
+    }
+    if (cycle.anomalyWarning) {
+      alerts.push(`<div class="alert-box alert-warn"><span>⚠️</span><div><strong>周期提示：</strong>${cycle.anomalyWarning}</div></div>`);
+    }
+    document.getElementById('dashboardAlerts').innerHTML = alerts.join('');
+
+    // 今日汇总内容
+    const todayExp = todayTxs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
+    const todayInc = todayTxs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
+
+    if (!todayDiary.length && !todayTxs.length && !todaySym && !todayDoneHabits.length) {
+      document.getElementById('todaySummaryBody').innerHTML = `
+        <div class="empty-state">
+          <span class="empty-icon">☀️</span>
+          <p class="empty-title">今天还没有记录任何生活内容</p>
+          <p class="empty-desc">点选上方快捷大按钮，随时随地开启今天的专属手帐生活吧 🐾</p>
+        </div>
+      `;
+    } else {
+      const diaryHtml = todayDiary.length
+        ? todayDiary.map(d => {
+            const m = getMoodById(d.mood);
+            return `<div class="card-soft" style="margin-bottom: 6px;">
+              <div class="row-between" style="margin-bottom:4px;">
+                <span class="badge badge-diary">${m ? m.emoji + ' ' + m.label : '心情'}</span>
+                <span style="font-size:12px;color:var(--muted);">${(d.tags || []).map(t => '#' + escapeHtml(t)).join(' ')}</span>
+              </div>
+              <div style="font-size:14px;color:var(--ink);">${d.content ? escapeHtml(d.content.slice(0, 120)) : '<span style="color:var(--muted)">仅打卡心情</span>'}</div>
+            </div>`;
+          }).join('')
+        : `<div class="card-soft" style="color:var(--muted);font-size:13px;">今日尚未写日记</div>`;
+
+      const financeHtml = todayTxs.length
+        ? `<div class="card-soft">
+            <div class="row-between" style="margin-bottom:8px;">
+              <strong style="font-size:14px;">今日账目明细</strong>
+              <span class="num" style="font-size:13px;">支出 <strong style="color:var(--expense)">${formatMoney(todayExp)}</strong></span>
+            </div>
+            <div class="stack" style="gap:6px;">
+              ${todayTxs.map(t => `<div class="row-between" style="font-size:13px;">
+                <span>${escapeHtml(t.category)}${t.note ? ' · ' + escapeHtml(t.note) : ''}</span>
+                <span class="num" style="font-weight:600;color:${t.type === 'income' ? 'var(--finance)' : 'var(--expense)'}">${t.type === 'income' ? '+' : '-'}${formatMoney(t.amount)}</span>
+              </div>`).join('')}
+            </div>
+          </div>`
+        : `<div class="card-soft" style="color:var(--muted);font-size:13px;">今日暂无收支账目</div>`;
+
+      const symHtml = todaySym
+        ? `<div class="card-soft">
+            <div class="row" style="gap:6px;">
+              ${todaySym.flow && todaySym.flow !== '无' ? `<span class="badge badge-period">经量：${todaySym.flow}</span>` : ''}
+              ${todaySym.pain && todaySym.pain !== '无痛感' ? `<span class="badge badge-period">痛经：${todaySym.pain}</span>` : ''}
+              ${(todaySym.tags || []).map(tag => `<span class="badge badge-neutral">${escapeHtml(tag)}</span>`).join('')}
+            </div>
+          </div>`
+        : `<div class="card-soft" style="color:var(--muted);font-size:13px;">今日尚未标记身体症状</div>`;
+
+      const habitsHtml = todayDoneHabits.length
+        ? `<div class="card-soft">
+            <div class="chip-group" style="gap:6px;">
+              ${todayDoneHabits.map(h => `<span class="badge badge-habit">${h.icon} ${escapeHtml(h.name)}</span>`).join('')}
+            </div>
+          </div>`
+        : `<div class="card-soft" style="color:var(--muted);font-size:13px;">今日尚无打卡习惯</div>`;
+
+      document.getElementById('todaySummaryBody').innerHTML = `
+        <div class="grid grid-2" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+          <div class="stack" style="gap:8px;"><strong style="font-size:13px;color:var(--diary);">📖 今日日记</strong>${diaryHtml}</div>
+          <div class="stack" style="gap:8px;"><strong style="font-size:13px;color:var(--finance);">💰 今日收支</strong>${financeHtml}</div>
+          <div class="stack" style="gap:8px;"><strong style="font-size:13px;color:var(--period);">🌸 生理状态</strong>${symHtml}</div>
+          <div class="stack" style="gap:8px;"><strong style="font-size:13px;color:var(--habit);">🐾 习惯打卡</strong>${habitsHtml}</div>
+        </div>
+      `;
+    }
+  }
+
+  /* ==================== 快捷一键弹窗 ==================== */
+  document.getElementById('quickFinanceBtn').addEventListener('click', () => {
+    let qType = 'expense';
+    let qCat = '';
+
+    const renderModalCats = (wrap) => {
+      const cats = qType === 'expense' 
+        ? [...DEFAULT_EXPENSE_CATEGORIES, ...state.customExpenseCategories] 
+        : [...DEFAULT_INCOME_CATEGORIES, ...state.customIncomeCategories];
+      if (!cats.includes(qCat)) qCat = cats[0];
+      
+      // Beautiful built-in text input to replace blocked window.prompt()
+      wrap.innerHTML = cats.map(c => `<button type="button" class="chip ${c === qCat ? 'selected-finance' : ''}" data-cat="${c}">${c}</button>`).join('') + `
+        <div class="row" style="margin-top:10px; gap:6px; width:100%;">
+          <input type="text" id="modalCustomCatInput" placeholder="输入自定义新分类..." style="flex:1; padding:6px 12px; font-size:13px;">
+          <button type="button" class="btn btn-secondary btn-sm" id="modalAddCatBtn">添加</button>
+        </div>
+      `;
+      
+      wrap.querySelectorAll('.chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          qCat = btn.dataset.cat;
+          renderModalCats(wrap);
+        });
+      });
+
+      wrap.querySelector('#modalAddCatBtn').addEventListener('click', () => {
+        const customVal = wrap.querySelector('#modalCustomCatInput').value.trim();
+        if (customVal) {
+          if (qType === 'expense') {
+            if (!DEFAULT_EXPENSE_CATEGORIES.includes(customVal) && !state.customExpenseCategories.includes(customVal)) {
+              state.customExpenseCategories.push(customVal);
+              saveState();
+            }
+          } else {
+            if (!DEFAULT_INCOME_CATEGORIES.includes(customVal) && !state.customIncomeCategories.includes(customVal)) {
+              state.customIncomeCategories.push(customVal);
+              saveState();
+            }
+          }
+          qCat = customVal;
+          renderModalCats(wrap);
+        }
+      });
+    };
+
+    openModal('极速记一笔', `
+      <form id="qFinanceForm" class="stack">
+        <div class="segmented" id="qTypeSeg">
+          <button type="button" class="seg-btn active" data-type="expense">支出</button>
+          <button type="button" class="seg-btn" data-type="income">收入</button>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>金额 (RM)</label>
+            <input type="number" id="qAmount" step="0.01" min="0.01" placeholder="0.00" required autofocus>
+          </div>
+          <div class="field">
+            <label>账户</label>
+            <select id="qAccount">${state.accounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('')}</select>
+          </div>
+        </div>
+        <div class="field">
+          <label>分类</label>
+          <div class="chip-group" id="qCatChips"></div>
+        </div>
+        <div class="field">
+          <label>备注（可选）</label>
+          <input type="text" id="qNote" placeholder="写点备注...">
+        </div>
+        <div class="form-error" id="qFinErr"></div>
+        <button type="submit" class="btn btn-finance">保存</button>
+      </form>
+    `, (body) => {
+      const catWrap = body.querySelector('#qCatChips');
+      renderModalCats(catWrap);
+      body.querySelectorAll('#qTypeSeg .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          qType = btn.dataset.type;
+          body.querySelectorAll('#qTypeSeg .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+          renderModalCats(catWrap);
+        });
+      });
+      body.querySelector('#qFinanceForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const amt = parseFloat(body.querySelector('#qAmount').value);
+        if (!amt || amt <= 0) {
+          const err = body.querySelector('#qFinErr');
+          err.textContent = '请输入有效金额';
+          err.classList.add('show');
+          return;
+        }
+        state.transactions.unshift({
+          id: uid('tx'),
+          type: qType,
+          amount: amt,
+          date: TODAY,
+          category: qCat,
+          accountId: body.querySelector('#qAccount').value,
+          note: body.querySelector('#qNote').value.trim()
+        });
+        saveState();
+        closeModal();
+        renderAll();
+      });
+    });
+  });
+
+  document.getElementById('quickDiaryBtn').addEventListener('click', () => {
+    let qMood = MOODS[0].id;
+    openModal('快速心情打卡', `
+      <form id="qDiaryForm" class="stack">
+        <div class="field">
+          <label>此刻心情</label>
+          <div class="chip-group" id="qMoodChips"></div>
+        </div>
+        <div class="field">
+          <label>日记文字（可选）</label>
+          <textarea id="qDiaryText" placeholder="今天发生了什么美妙的事情？记录下来吧..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-diary">保存心情</button>
+      </form>
+    `, (body) => {
+      const wrap = body.querySelector('#qMoodChips');
+      const paint = () => {
+        wrap.innerHTML = MOODS.map(m => `<button type="button" class="chip ${m.id === qMood ? 'selected-diary' : ''}" data-id="${m.id}">${m.emoji} ${m.label}</button>`).join('');
+        wrap.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { qMood = b.dataset.id; paint(); }));
+      };
+      paint();
+      body.querySelector('#qDiaryForm').addEventListener('submit', e => {
+        e.preventDefault();
+        state.diary.unshift({
+          id: uid('diary'),
+          date: TODAY,
+          mood: qMood,
+          tags: [],
+          content: body.querySelector('#qDiaryText').value.trim(),
+          photo: null
+        });
+        saveState();
+        closeModal();
+        renderAll();
+      });
+    });
+  });
+
+  document.getElementById('quickPeriodBtn').addEventListener('click', () => {
+    const existing = state.symptoms[TODAY] || { flow: '无', pain: '无痛感', tags: [] };
+    let flow = existing.flow || '无';
+    let pain = existing.pain || '无痛感';
+    let tags = [...(existing.tags || [])];
+
+    // Read current cycle state
+    const info = getCycleAnalytics();
+    const isActualPeriod = info.sorted.some(p => {
+      const end = p.endDate || p.startDate;
+      return TODAY >= p.startDate && TODAY <= end;
+    });
+
+    openModal('今天身体与经期打卡', `
+      <div class="stack">
+        <div class="field">
+          <label class="row" style="cursor:pointer; gap:10px; user-select:none;">
+            <input type="checkbox" id="qPeriodCheck" style="width:20px; height:20px;" ${isActualPeriod ? 'checked' : ''}>
+            <strong style="font-size:15px; color:var(--period);">🌸 标记今天为姨妈期 (经期)</strong>
+          </label>
+        </div>
+        <div class="field">
+          <label>经量</label>
+          <div class="chip-group" id="qFlowChips"></div>
+        </div>
+        <div class="field">
+          <label>痛经程度</label>
+          <div class="chip-group" id="qPainChips"></div>
+        </div>
+        <div class="field">
+          <label>身体症状</label>
+          <div class="chip-group" id="qSymChips"></div>
+        </div>
+        <button type="button" class="btn btn-period" id="qSaveSymBtn">保存今天打卡</button>
+      </div>
+    `, (body) => {
+      const renderChips = () => {
+        const symptomsList = [...DEFAULT_SYMPTOM_TAGS, ...state.customSymptomTags];
+        body.querySelector('#qFlowChips').innerHTML = FLOW_OPTIONS.map(o => `<button type="button" class="chip ${o === flow ? 'selected-period' : ''}" data-v="${o}">${o}</button>`).join('');
+        body.querySelector('#qPainChips').innerHTML = PAIN_OPTIONS.map(o => `<button type="button" class="chip ${o === pain ? 'selected-period' : ''}" data-v="${o}">${o}</button>`).join('');
+        
+        body.querySelector('#qSymChips').innerHTML = symptomsList.map(o => `<button type="button" class="chip ${tags.includes(o) ? 'selected-period' : ''}" data-v="${o}">${o}</button>`).join('') + `
+          <div class="row" style="margin-top:10px; gap:6px; width:100%;">
+            <input type="text" id="qCustomSymptomInput" placeholder="输入自定义新症状..." style="flex:1; padding:6px 12px; font-size:13px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="qAddCustomSymBtn">添加</button>
+          </div>
+        `;
+
+        body.querySelectorAll('#qFlowChips .chip').forEach(b => b.addEventListener('click', () => { flow = b.dataset.v; renderChips(); }));
+        body.querySelectorAll('#qPainChips .chip').forEach(b => b.addEventListener('click', () => { pain = b.dataset.v; renderChips(); }));
+        body.querySelectorAll('#qSymChips .chip').forEach(b => b.addEventListener('click', () => {
+          const v = b.dataset.v;
+          tags = tags.includes(v) ? tags.filter(x => x !== v) : [...tags, v];
+          renderChips();
+        }));
+
+        body.querySelector('#qAddCustomSymBtn').addEventListener('click', () => {
+          const customVal = body.querySelector('#qCustomSymptomInput').value.trim();
+          if (customVal) {
+            if (!DEFAULT_SYMPTOM_TAGS.includes(customVal) && !state.customSymptomTags.includes(customVal)) {
+              state.customSymptomTags.push(customVal);
+              saveState();
+            }
+            if (!tags.includes(customVal)) tags.push(customVal);
+            renderChips();
+          }
+        });
+      };
+      renderChips();
+
+      body.querySelector('#qSaveSymBtn').addEventListener('click', () => {
+        const isPeriodChecked = body.querySelector('#qPeriodCheck').checked;
+        togglePeriodDay(TODAY, isPeriodChecked);
+        state.symptoms[TODAY] = Object.assign({}, existing, { flow, pain, tags });
+        saveState();
+        closeModal();
+        renderAll();
+      });
+    });
+  });
+
+  document.getElementById('quickHabitBtn').addEventListener('click', () => {
+    if (!state.habits.length) {
+      alert('你还没有创建习惯打卡哦，请在导航切换到「习惯打卡」页面创建第一个习惯目标吧 🐾');
+      return;
+    }
+    openModal('今日习惯快速打卡', `
+      <div class="stack" style="gap:12px;">
+        <p style="font-size:13px;color:var(--muted);margin:0;">在这里勾选今天已经完成的自律小习惯吧 🐾</p>
+        <div class="stack" style="gap:8px;" id="qHabitsList"></div>
+      </div>
+    `, (body) => {
+      const paint = () => {
+        body.querySelector('#qHabitsList').innerHTML = state.habits.map(h => {
+          const done = h.history.includes(TODAY);
+          return `<div class="row-between card-soft" style="padding:10px 14px;">
+            <span>${h.icon} <strong>${escapeHtml(h.name)}</strong></span>
+            <button type="button" class="btn ${done ? 'btn-habit' : 'btn-secondary'} btn-sm" data-qhid="${h.id}">
+              ${done ? '🐾 已打卡' : '未打卡'}
+            </button>
+          </div>`;
+        }).join('');
+
+        body.querySelectorAll('[data-qhid]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const hid = btn.dataset.qhid;
+            const habit = state.habits.find(h => h.id === hid);
+            if (habit) {
+              if (habit.history.includes(TODAY)) {
+                habit.history = habit.history.filter(d => d !== TODAY);
+              } else {
+                habit.history.push(TODAY);
+              }
+              saveState();
+              paint();
+              renderAll();
+            }
+          });
+        });
+      };
+      paint();
+    });
+  });
+
+  /* ==================== 2. 日记模块 ==================== */
+  let diarySelectedMood = MOODS[0].id;
+  let diarySelectedTags = [];
+  let diaryPhotoData = null;
+
+  document.getElementById('diaryDate').value = TODAY;
+
+  // 填充心情筛选下拉框
+  const moodFilterEl = document.getElementById('diaryMoodFilter');
+  MOODS.forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m.id;
+    opt.textContent = `${m.emoji} ${m.label}`;
+    moodFilterEl.appendChild(opt);
+  });
+
+  function renderDiaryFormControls() {
+    const moodWrap = document.getElementById('diaryMoodChips');
+    moodWrap.innerHTML = MOODS.map(m => `
+      <button type="button" class="chip ${m.id === diarySelectedMood ? 'selected-diary' : ''}" data-mood="${m.id}">
+        ${m.emoji} ${m.label}
+      </button>
+    `).join('');
+    moodWrap.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        diarySelectedMood = btn.dataset.mood;
+        renderDiaryFormControls();
+      });
+    });
+
+    const allTags = [...new Set([...DEFAULT_DIARY_TAGS, ...state.customTags])];
+    const tagWrap = document.getElementById('diaryTagChips');
+    tagWrap.innerHTML = allTags.map(t => `
+      <button type="button" class="chip ${diarySelectedTags.includes(t) ? 'selected-diary' : ''}" data-tag="${escapeHtml(t)}">
+        #${escapeHtml(t)}
+      </button>
+    `).join('');
+    tagWrap.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tag = btn.dataset.tag;
+        diarySelectedTags = diarySelectedTags.includes(tag)
+          ? diarySelectedTags.filter(x => x !== tag)
+          : [...diarySelectedTags, tag];
+        renderDiaryFormControls();
+      });
+    });
+  }
+
+  document.getElementById('addCustomTagBtn').addEventListener('click', () => {
+    const input = document.getElementById('diaryCustomTag');
+    const val = input.value.trim().replace(/^#/, '');
+    if (!val) return;
+    if (!DEFAULT_DIARY_TAGS.includes(val) && !state.customTags.includes(val)) {
+      state.customTags.push(val);
+      saveState();
+    }
+    if (!diarySelectedTags.includes(val)) diarySelectedTags.push(val);
+    input.value = '';
+    renderDiaryFormControls();
+  });
+
+  document.getElementById('diaryPhoto').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 720;
+        let w = img.width, h = img.height;
+        if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        diaryPhotoData = canvas.toDataURL('image/jpeg', 0.72);
+        const prev = document.getElementById('diaryPhotoPreview');
+        prev.style.display = 'block';
+        prev.innerHTML = `<img src="${diaryPhotoData}" class="diary-photo" alt="预览"><div style="margin-top:4px;"><button type="button" class="btn btn-ghost btn-sm" id="removePhotoBtn">移除照片</button></div>`;
+        prev.querySelector('#removePhotoBtn').addEventListener('click', () => {
+          diaryPhotoData = null;
+          prev.style.display = 'none';
+          prev.innerHTML = '';
+          document.getElementById('diaryPhoto').value = '';
+        });
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function resetDiaryForm() {
+    document.getElementById('diaryEditId').value = '';
+    document.getElementById('diaryDate').value = TODAY;
+    document.getElementById('diaryContent').value = '';
+    document.getElementById('diaryPhoto').value = '';
+    document.getElementById('diaryPhotoPreview').style.display = 'none';
+    document.getElementById('diaryPhotoPreview').innerHTML = '';
+    document.getElementById('diaryCancelEditBtn').style.display = 'none';
+    document.getElementById('diarySubmitBtn').textContent = '保存日记';
+    diarySelectedMood = MOODS[0].id;
+    diarySelectedTags = [];
+    diaryPhotoData = null;
+    renderDiaryFormControls();
+  }
+
+  document.getElementById('diaryCancelEditBtn').addEventListener('click', resetDiaryForm);
+
+  document.getElementById('diaryForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const date = document.getElementById('diaryDate').value;
+    const content = document.getElementById('diaryContent').value.trim();
+    const editId = document.getElementById('diaryEditId').value;
+    const errEl = document.getElementById('diaryError');
+
+    if (!date) {
+      errEl.textContent = '请选择日期';
+      errEl.classList.add('show');
+      return;
+    }
+    errEl.classList.remove('show');
+
+    if (editId) {
+      const idx = state.diary.findIndex(d => d.id === editId);
+      if (idx !== -1) {
+        state.diary[idx] = {
+          ...state.diary[idx],
+          date,
+          mood: diarySelectedMood,
+          tags: [...diarySelectedTags],
+          content,
+          photo: diaryPhotoData
+        };
+      }
+    } else {
+      state.diary.unshift({
+        id: uid('diary'),
+        date,
+        mood: diarySelectedMood,
+        tags: [...diarySelectedTags],
+        content,
+        photo: diaryPhotoData
+      });
+    }
+    saveState();
+    resetDiaryForm();
+    renderAll();
+  });
+
+  document.getElementById('diarySearch').addEventListener('input', renderDiary);
+  document.getElementById('diaryMoodFilter').addEventListener('change', renderDiary);
+
+  function renderDiary() {
+    renderDiaryFormControls();
+    renderGoldQuoteBox();
+
+    const query = document.getElementById('diarySearch').value.trim().toLowerCase();
+    const moodF = document.getElementById('diaryMoodFilter').value;
+
+    // 那年今日
+    const todayMD = TODAY.slice(5);
+    const todayYear = TODAY.slice(0, 4);
+    const memories = state.diary.filter(d => d.date.slice(5) === todayMD && d.date.slice(0, 4) !== todayYear);
+    const onThisDayEl = document.getElementById('onThisDayContainer');
+    if (memories.length) {
+      onThisDayEl.innerHTML = `
+        <div class="card" style="background:var(--diary-bg);border-color:var(--diary-border);margin-bottom: var(--space-4);">
+          <div class="card-header" style="margin-bottom:8px;">
+            <h3 class="card-title" style="color:var(--diary);">🐱🐾 那年今日</h3>
+          </div>
+          <div class="stack" style="gap:8px;">
+            ${memories.map(d => {
+              const m = getMoodById(d.mood);
+              return `<div style="font-size:13px;">
+                <strong class="num">${d.date}</strong> ${m ? m.emoji + m.label : ''}：${escapeHtml(d.content || '心情打卡')}
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    } else {
+      onThisDayEl.innerHTML = '';
+    }
+
+    const filtered = state.diary
+      .filter(d => {
+        if (moodF && d.mood !== moodF) return false;
+        if (query) {
+          const text = (d.content + ' ' + (d.tags || []).join(' ') + ' ' + d.date).toLowerCase();
+          if (!text.includes(query)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => b.date.localeCompare(a.date));
+
+    document.getElementById('diaryCountBadge').textContent = `${filtered.length} 篇`;
+
+    const listEl = document.getElementById('diaryList');
+    if (!filtered.length) {
+      listEl.innerHTML = `
+        <div class="empty-state">
+          <span class="empty-icon">📖</span>
+          <p class="empty-title">${state.diary.length ? '没有找到匹配的日记' : '还没有手帐日记'}</p>
+          <p class="empty-desc">${state.diary.length ? '要不换换过滤条件或搜些别的关键词。' : '在左侧选一个今日心情、打个标签，就能快速开启第一篇记录啦 🐱'}</p>
+        </div>
+      `;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(d => {
+      const m = getMoodById(d.mood);
+      return `
+        <article class="diary-item">
+          <div class="row-between">
+            <div class="row" style="gap:8px;">
+              <strong class="num" style="font-size:14px;">${d.date}</strong>
+              ${m ? `<span class="badge badge-diary">${m.emoji} ${m.label}</span>` : ''}
+            </div>
+            <div class="row" style="gap:4px;">
+              <button type="button" class="btn btn-ghost btn-sm" data-edit="${d.id}">编辑</button>
+              <button type="button" class="btn btn-danger-ghost" data-del="${d.id}">删除</button>
+            </div>
+          </div>
+          ${d.tags && d.tags.length ? `<div class="chip-group" style="gap:5px;">${d.tags.map(t => `<span class="badge badge-neutral">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+          ${d.content ? `<p class="diary-content">${escapeHtml(d.content)}</p>` : `<p style="margin:0;font-size:13px;color:var(--muted);font-style: italic;">仅心情打卡 🐾</p>`}
+          ${d.photo ? `<img src="${d.photo}" class="diary-photo" alt="日记照片">` : ''}
+        </article>
+      `;
+    }).join('');
+
+    listEl.querySelectorAll('[data-edit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = state.diary.find(x => x.id === btn.dataset.edit);
+        if (!item) return;
+        document.getElementById('diaryEditId').value = item.id;
+        document.getElementById('diaryDate').value = item.date;
+        document.getElementById('diaryContent').value = item.content || '';
+        diarySelectedMood = item.mood;
+        diarySelectedTags = [...(item.tags || [])];
+        diaryPhotoData = item.photo || null;
+        const prev = document.getElementById('diaryPhotoPreview');
+        if (diaryPhotoData) {
+          prev.style.display = 'block';
+          prev.innerHTML = `<img src="${diaryPhotoData}" class="diary-photo" alt="预览">`;
+        } else {
+          prev.style.display = 'none';
+          prev.innerHTML = '';
+        }
+        document.getElementById('diaryCancelEditBtn').style.display = 'inline-flex';
+        document.getElementById('diarySubmitBtn').textContent = '更新日记';
+        renderDiaryFormControls();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    bindTwoStepDelete(listEl, (id) => {
+      state.diary = state.diary.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+    });
+  }
+
+  /* ==================== 随机翻日记 & 金句盲盒 ==================== */
+  document.getElementById('randomEntryBtn').addEventListener('click', () => {
+    if (!state.diary.length) {
+      alert('你还没有写过日记哦，多写一些才能随机翻牌 🐾');
+      return;
+    }
+    const idx = Math.floor(Math.random() * state.diary.length);
+    const item = state.diary[idx];
+    const m = getMoodById(item.mood);
+
+    openModal('🎲 随机翻牌时光盲盒', `
+      <div class="stack" style="text-align: center; gap: 14px;">
+        <p style="font-size:12px; color:var(--muted); margin:0;">随机带你回到过去的某一天 🐾</p>
+        <div class="card-soft" style="background:#ffffff; border-radius:16px; padding: 20px; box-shadow: var(--shadow); border:1px solid var(--border);">
+          <strong class="num" style="font-size: 16px; color: var(--ink); display:block; margin-bottom:8px;">${item.date}</strong>
+          ${m ? `<span class="badge badge-diary" style="margin-bottom:12px;">${m.emoji} ${m.label}</span>` : ''}
+          <p style="text-align:left; font-size:14px; color:var(--ink); line-height:1.6; white-space:pre-wrap; margin:10px 0;">${escapeHtml(item.content || '那一天只有心情打卡，静静享受了生活。')}</p>
+          ${item.photo ? `<img src="${item.photo}" class="diary-photo" style="max-height:180px; width:100%; object-fit:cover; margin-top:8px;">` : ''}
+        </div>
+        <div class="row" style="justify-content:center; gap:10px;">
+          <button type="button" class="btn btn-diary btn-sm" id="modalNextRandomBtn">🎲 换一篇</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="modalCloseRandomBtn">关闭</button>
+        </div>
+      </div>
+    `, (body) => {
+      body.querySelector('#modalCloseRandomBtn').addEventListener('click', closeModal);
+      body.querySelector('#modalNextRandomBtn').addEventListener('click', () => {
+        closeModal();
+        document.getElementById('randomEntryBtn').click();
+      });
+    });
+  });
+
+  // 金句盲盒核心逻辑
+  let currentQuote = null;
+  function drawRandomQuote() {
+    if (state.quotes && state.quotes.length > 0) {
+      const idx = Math.floor(Math.random() * state.quotes.length);
+      currentQuote = state.quotes[idx];
+    } else {
+      currentQuote = { text: '写下你喜欢的句子，开启今日金句盲盒 🐾', source: '手帐助理' };
+    }
+  }
+
+  function renderGoldQuoteBox() {
+    if (!currentQuote) drawRandomQuote();
+    document.getElementById('goldQuoteContent').textContent = `“ ${currentQuote.text} ”`;
+    document.getElementById('goldQuoteSource').textContent = currentQuote.source ? `—— ${currentQuote.source}` : '';
+  }
+
+  document.getElementById('drawQuoteBtn').addEventListener('click', () => {
+    drawRandomQuote();
+    renderGoldQuoteBox();
+  });
+
+  document.getElementById('manageQuotesBtn').addEventListener('click', () => {
+    const paint = (body) => {
+      body.innerHTML = `
+        <div class="stack" style="gap:14px;">
+          <div class="item-list-editor" id="quotesModalList">
+            ${state.quotes.map(q => `
+              <div class="card-soft row-between" style="padding:10px;">
+                <div style="flex:1; padding-right:12px;">
+                  <span style="font-size:13px; font-weight:600; color:var(--ink);">“${escapeHtml(q.text)}”</span>
+                  <span style="font-size:11px; color:var(--muted); display:block; margin-top:2px;">来源：${escapeHtml(q.source || '未知')}</span>
+                </div>
+                <button type="button" class="btn btn-danger-ghost btn-sm" data-delquote="${q.id}">删除</button>
+              </div>
+            `).join('')}
+          </div>
+          <form id="addQuoteForm" class="stack" style="border-top:1px solid var(--border); padding-top:12px; gap:10px;">
+            <strong style="font-size:13px; color:var(--ink);">📝 新增我喜欢的金句</strong>
+            <div class="field">
+              <input type="text" id="newQuoteText" placeholder="写下触动你的金句或段落..." required>
+            </div>
+            <div class="field">
+              <input type="text" id="newQuoteSource" placeholder="来源：如书名、歌词、作者 (可选)">
+            </div>
+            <button type="submit" class="btn btn-diary btn-sm">收藏金句</button>
+          </form>
+        </div>
+      `;
+
+      body.querySelectorAll('[data-delquote]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.quotes = state.quotes.filter(q => q.id !== btn.dataset.delquote);
+          saveState();
+          paint(body);
+          drawRandomQuote();
+          renderGoldQuoteBox();
+        });
+      });
+
+      body.querySelector('#addQuoteForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const text = body.querySelector('#newQuoteText').value.trim();
+        const source = body.querySelector('#newQuoteSource').value.trim() || '网络';
+        if (text) {
+          state.quotes.push({ id: uid('q'), text, source });
+          saveState();
+          paint(body);
+          drawRandomQuote();
+          renderGoldQuoteBox();
+        }
+      });
+    };
+
+    openModal('📖 管理我的手帐金句收藏', '', paint);
+  });
+
+  /* ==================== 3. 记账模块 ==================== */
+  let txType = 'expense';
+  let txCategory = '';
+
+  document.getElementById('financeMonthPicker').value = THIS_MONTH;
+  document.getElementById('txDate').value = TODAY;
+
+  document.getElementById('financeMonthPicker').addEventListener('change', renderFinance);
+  document.getElementById('txFilterType').addEventListener('change', renderFinance);
+  document.getElementById('txFilterAccount').addEventListener('change', renderFinance);
+
+  document.querySelectorAll('#txTypeSwitch .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      txType = btn.dataset.type;
+      document.querySelectorAll('#txTypeSwitch .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderTxCategoryChips();
+    });
+  });
+
+  function renderTxCategoryChips() {
+    const cats = txType === 'expense' 
+      ? [...DEFAULT_EXPENSE_CATEGORIES, ...state.customExpenseCategories] 
+      : [...DEFAULT_INCOME_CATEGORIES, ...state.customIncomeCategories];
+
+    if (!cats.includes(txCategory)) txCategory = cats[0];
+    const wrap = document.getElementById('txCategoryChips');
+    wrap.innerHTML = cats.map(c => `
+      <button type="button" class="chip ${c === txCategory ? 'selected-finance' : ''}" data-cat="${c}">${c}</button>
+    `).join('');
+
+    wrap.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        txCategory = btn.dataset.cat;
+        renderTxCategoryChips();
+      });
+    });
+  }
+
+  // Pure inline text input to bypass preview iframe prompt block
+  document.getElementById('newCatInlineBtn').addEventListener('click', () => {
+    const customVal = document.getElementById('newCatInlineInput').value.trim();
+    if (customVal) {
+      if (txType === 'expense') {
+        if (!DEFAULT_EXPENSE_CATEGORIES.includes(customVal) && !state.customExpenseCategories.includes(customVal)) {
+          state.customExpenseCategories.push(customVal);
+        }
+      } else {
+        if (!DEFAULT_INCOME_CATEGORIES.includes(customVal) && !state.customIncomeCategories.includes(customVal)) {
+          state.customIncomeCategories.push(customVal);
+        }
+      }
+      txCategory = customVal;
+      document.getElementById('newCatInlineInput').value = '';
+      saveState();
+      renderTxCategoryChips();
+    }
+  });
+
+  document.getElementById('financeForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const amount = parseFloat(document.getElementById('txAmount').value);
+    const date = document.getElementById('txDate').value;
+    const accountId = document.getElementById('txAccount').value;
+    const note = document.getElementById('txNote').value.trim();
+    const errEl = document.getElementById('txError');
+
+    if (!amount || amount <= 0 || !date) {
+      errEl.textContent = '请输入有效的金额 and 日期';
+      errEl.classList.add('show');
+      return;
+    }
+    errEl.classList.remove('show');
+
+    state.transactions.unshift({
+      id: uid('tx'),
+      type: txType,
+      amount,
+      date,
+      category: txCategory,
+      accountId,
+      note
+    });
+    saveState();
+    document.getElementById('txAmount').value = '';
+    document.getElementById('txNote').value = '';
+    renderAll();
+  });
+
+  // 多账户管理弹窗
+  document.getElementById('openAccountsModalBtn').addEventListener('click', () => {
+    const renderAccModal = (body) => {
+      body.innerHTML = `
+        <div class="stack">
+          <div class="stack" style="gap:8px;">
+            ${state.accounts.map(a => `
+              <div class="card-soft row-between">
+                <div>
+                  <strong>${escapeHtml(a.name)}</strong>
+                  <div style="font-size:12px;color:var(--muted);" class="num">账户当前余额：${formatMoney(getAccountBalance(a))}</div>
+                </div>
+                <div class="row" style="gap:6px;">
+                  <input type="number" step="0.01" data-init="${a.id}" value="${a.initialBalance}" style="width:105px;" aria-label="初始余额" title="初始余额">
+                  ${state.accounts.length > 1 ? `<button type="button" class="btn btn-danger-ghost btn-sm" data-delacc="${a.id}">删除</button>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <form id="addAccForm" class="row" style="flex-wrap:nowrap; gap:6px; margin-top:12px;">
+            <input type="text" id="newAccName" placeholder="如：支付宝、GrabPay" required>
+            <input type="number" id="newAccBal" step="0.01" placeholder="初始余额" style="width:110px;">
+            <button type="submit" class="btn btn-finance btn-sm" style="white-space:nowrap;">添加账户</button>
+          </form>
+          <button type="button" class="btn btn-primary" id="saveAccBalancesBtn" style="margin-top:10px;">保存余额修改</button>
+        </div>
+      `;
+
+      body.querySelector('#addAccForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = body.querySelector('#newAccName').value.trim();
+        if (!name) return;
+        const initBal = parseFloat(body.querySelector('#newAccBal').value) || 0;
+        state.accounts.push({ id: uid('acc'), name, initialBalance: initBal });
+        saveState();
+        renderAccModal(body);
+        renderAll();
+      });
+
+      body.querySelectorAll('[data-delacc]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.accounts = state.accounts.filter(a => a.id !== btn.dataset.delacc);
+          saveState();
+          renderAccModal(body);
+          renderAll();
+        });
+      });
+
+      body.querySelector('#saveAccBalancesBtn').addEventListener('click', () => {
+        body.querySelectorAll('[data-init]').forEach(inp => {
+          const acc = state.accounts.find(a => a.id === inp.dataset.init);
+          if (acc) acc.initialBalance = parseFloat(inp.value) || 0;
+        });
+        saveState();
+        closeModal();
+        renderAll();
+      });
+    };
+
+    openModal('多账户管理（支持自定义设置初始余额）', '', renderAccModal);
+  });
+
+  // 周期性账单弹窗
+  document.getElementById('openRecurringModalBtn').addEventListener('click', () => {
+    const selectedMonth = document.getElementById('financeMonthPicker').value || THIS_MONTH;
+    const renderRecModal = (body) => {
+      body.innerHTML = `
+        <div class="stack">
+          ${state.recurringBills.length ? `
+            <div class="stack" style="gap:8px;">
+              ${state.recurringBills.map(b => {
+                const logged = state.transactions.some(t => t.recurringId === b.id && t.date.startsWith(selectedMonth));
+                return `<div class="card-soft row-between">
+                  <div>
+                    <strong>${escapeHtml(b.name)}</strong>
+                    <div style="font-size:12px;color:var(--muted);" class="num">每月 ${b.day} 日 · ${escapeHtml(b.category)} · ${formatMoney(b.amount)}</div>
+                  </div>
+                  <div class="row" style="gap:6px;">
+                    ${logged
+                      ? '<span class="badge badge-finance">本月已记账</span>'
+                      : `<button type="button" class="btn btn-finance btn-sm" data-logrec="${b.id}">记入 ${selectedMonth}</button>`
+                    }
+                    <button type="button" class="btn btn-danger-ghost btn-sm" data-delrec="${b.id}">删除</button>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+          ` : `<div class="empty-state" style="padding:20px;"><p class="empty-title">暂无固定账单</p><p class="empty-desc" style="margin:0;">添加房租、网费或月度会员，每月可极速记账 🐾</p></div>`}
+
+          <form id="addRecForm" class="stack" style="border-top:1px solid var(--border);padding-top:14px; margin-top:14px;">
+            <strong style="font-size:13px;">新增周期性固定账单</strong>
+            <div class="form-grid">
+              <div class="field">
+                <label>名称</label>
+                <input type="text" id="recName" placeholder="如：Spotify、Netflix" required>
+              </div>
+              <div class="field">
+                <label>金额 (RM)</label>
+                <input type="number" id="recAmount" step="0.01" min="0.01" required>
+              </div>
+              <div class="field">
+                <label>每月扣款日</label>
+                <input type="number" id="recDay" min="1" max="28" value="1" required>
+              </div>
+              <div class="field">
+                <label>分类</label>
+                <select id="recCat">${[...DEFAULT_EXPENSE_CATEGORIES, ...state.customExpenseCategories].map(c => `<option value="${c}">${c}</option>`).join('')}</select>
+              </div>
+              <div class="field">
+                <label>扣款账户</label>
+                <select id="recAcc">${state.accounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('')}</select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-finance">添加固定账单</button>
+          </form>
+        </div>
+      `;
+
+      body.querySelectorAll('[data-logrec]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const bill = state.recurringBills.find(x => x.id === btn.dataset.logrec);
+          if (!bill) return;
+          const dayStr = String(bill.day).padStart(2, '0');
+          state.transactions.unshift({
+            id: uid('tx'),
+            type: 'expense',
+            amount: bill.amount,
+            date: `${selectedMonth}-${dayStr}`,
+            category: bill.category,
+            accountId: bill.accountId,
+            note: `${bill.name} (固定周期账单)`,
+            recurringId: bill.id
+          });
+          saveState();
+          renderRecModal(body);
+          renderAll();
+        });
+      });
+
+      body.querySelectorAll('[data-delrec]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.recurringBills = state.recurringBills.filter(x => x.id !== btn.dataset.delrec);
+          saveState();
+          renderRecModal(body);
+        });
+      });
+
+      body.querySelector('#addRecForm').addEventListener('submit', e => {
+        e.preventDefault();
+        state.recurringBills.push({
+          id: uid('rec'),
+          name: body.querySelector('#recName').value.trim(),
+          amount: parseFloat(body.querySelector('#recAmount').value),
+          day: Math.min(28, Math.max(1, parseInt(body.querySelector('#recDay').value, 10) || 1)),
+          category: body.querySelector('#recCat').value,
+          accountId: body.querySelector('#recAcc').value
+        });
+        saveState();
+        renderRecModal(body);
+      });
+    };
+
+    openModal('周期性固定账单明细', '', renderRecModal);
+  });
+
+  function renderFinance() {
+    renderTxCategoryChips();
+
+    // 填充账户
+    const accSelect = document.getElementById('txAccount');
+    const prevAcc = accSelect.value;
+    accSelect.innerHTML = state.accounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('');
+    if (prevAcc && state.accounts.some(a => a.id === prevAcc)) accSelect.value = prevAcc;
+
+    const filterAcc = document.getElementById('txFilterAccount');
+    const prevFA = filterAcc.value;
+    filterAcc.innerHTML = `<option value="">全部账户</option>` + state.accounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('');
+    filterAcc.value = prevFA;
+
+    const monthStr = document.getElementById('financeMonthPicker').value || THIS_MONTH;
+    const summary = getMonthlySummary(monthStr);
+
+    // KPI Cards (显示RM马币)
+    document.getElementById('financeKpiCards').innerHTML = `
+      <div class="status-card">
+        <div class="status-label"><span>本月支出</span><span class="badge badge-expense">${monthStr}</span></div>
+        <div class="status-value num" style="color:var(--expense)">${formatMoney(summary.expense)}</div>
+        <div class="status-sub">共 ${summary.list.filter(t => t.type === 'expense').length} 笔</div>
+      </div>
+      <div class="status-card">
+        <div class="status-label"><span>本月收入</span><span class="badge badge-finance">${monthStr}</span></div>
+        <div class="status-value num" style="color:var(--finance)">${formatMoney(summary.income)}</div>
+        <div class="status-sub">共 ${summary.list.filter(t => t.type === 'income').length} 笔</div>
+      </div>
+      <div class="status-card">
+        <div class="status-label"><span>本月结余</span><span class="badge badge-neutral">净收入</span></div>
+        <div class="status-value num">${formatMoney(summary.net)}</div>
+        <div class="status-sub">${summary.net >= 0 ? '手里的闲钱又变多啦 🐾' : '本月有些赤字哦，注意精简'}</div>
+      </div>
+    `;
+
+    // 本月消费大头分析
+    const summaryBody = document.getElementById('financeSummaryBody');
+    const sortedCats = Object.entries(summary.byCat).sort((a, b) => b[1] - a[1]);
+    if (sortedCats.length > 0) {
+      const topCat = sortedCats[0][0];
+      const topAmt = sortedCats[0][1];
+      const topPct = Math.round((topAmt / summary.expense) * 100);
+      summaryBody.innerHTML = `
+        <div class="row-between" style="font-size:15px; font-weight:700;">
+          <span>本月消费最多分类：<span class="badge badge-expense" style="font-size:14px;">${escapeHtml(topCat)}</span></span>
+          <span style="color:var(--expense); font-size:16px;">${formatMoney(topAmt)} (占总支出 ${topPct}%)</span>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin: 6px 0 0 0;">温馨提醒：本月在 <strong>${escapeHtml(topCat)}</strong> 上的开销最高哦，可以适当进行精简 🐾</p>
+      `;
+    } else {
+      summaryBody.innerHTML = `<p style="font-size:13px; color:var(--muted); margin:0;">本月还没有记账支出哦，暂无消费大头分析 🐾</p>`;
+    }
+
+    // 资产面板
+    const totalAssets = state.accounts.reduce((s, a) => s + getAccountBalance(a), 0);
+    document.getElementById('totalAssetsBadge').textContent = `总资产 ${formatMoney(totalAssets)}`;
+    document.getElementById('accountsPanel').innerHTML = `
+      <div class="grid grid-2" style="gap:8px;">
+        ${state.accounts.map(a => `
+          <div class="row-between" style="padding:10px 14px;background:rgba(255,255,255,0.4);border:1px solid rgba(255,255,255,0.5);border-radius:12px;font-size:14px;">
+            <span>🐾 <strong>${escapeHtml(a.name)}</strong></span>
+            <strong class="num">${formatMoney(getAccountBalance(a))}</strong>
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    // 支出占比环形图
+    const donutPanel = document.getElementById('expenseDonutPanel');
+    const catEntries = Object.entries(summary.byCat).sort((a, b) => b[1] - a[1]);
+    if (!catEntries.length) {
+      donutPanel.innerHTML = `<div class="empty-state" style="padding:36px 16px;"><p class="empty-title">本月还没有任何支出记录</p><p class="empty-desc">记一笔支出后将自动生成可爱的分类占比饼图 🐾</p></div>`;
+    } else {
+      const r = 56, cx = 74, cy = 74, circ = 2 * Math.PI * r;
+      let offset = 0;
+      const circles = catEntries.map(([cat, val], idx) => {
+        const ratio = val / summary.expense;
+        const dash = ratio * circ;
+        const color = CATEGORY_COLORS[idx % CATEGORY_COLORS.length];
+        const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="20" stroke-dasharray="${dash} ${circ - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})"></circle>`;
+        offset += dash;
+        return seg;
+      }).join('');
+
+      donutPanel.innerHTML = `
+        <div class="donut-container">
+          <svg width="148" height="148" viewBox="0 0 148 148">
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#f0ebe3" stroke-width="20"></circle>
+            ${circles}
+            <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="11" fill="#8a817a">总支出</text>
+            <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="13" font-weight="700" fill="#2c2724">${Math.round(summary.expense)}</text>
+          </svg>
+          <div class="chart-legend">
+            ${catEntries.map(([cat, val], idx) => {
+              const pct = Math.round((val / summary.expense) * 100);
+              const color = CATEGORY_COLORS[idx % CATEGORY_COLORS.length];
+              return `<div class="chart-legend-row">
+                <span class="legend-item"><span class="legend-swatch" style="background:${color}"></span>${escapeHtml(cat)}</span>
+                <span class="num"><strong>${formatMoney(val)}</strong> <span style="color:var(--muted)">(${pct}%)</span></span>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // 收支趋势图
+    const trendPanel = document.getElementById('trendChartPanel');
+    const [yr, mo] = monthStr.split('-').map(Number);
+    const months = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(yr, mo - 1 - i, 1);
+      const mKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const ms = getMonthlySummary(mKey);
+      months.push({ label: `${d.getMonth() + 1}月`, key: mKey, income: ms.income, expense: ms.expense });
+    }
+    const maxVal = Math.max(...months.map(m => Math.max(m.income, m.expense)), 0);
+
+    if (maxVal === 0) {
+      trendPanel.innerHTML = `<div class="empty-state" style="padding:28px 16px;"><p class="empty-title">暂无收支对比趋势</p><p class="empty-desc">这里会呈现近 6 个月的账本收支大对比 📈</p></div>`;
+    } else {
+      trendPanel.innerHTML = `
+        <div class="bar-chart">
+          ${months.map(m => {
+            const ih = Math.round((m.income / maxVal) * 120);
+            const eh = Math.round((m.expense / maxVal) * 120);
+            return `<div class="bar-group" title="${m.key} 收入 ${formatMoney(m.income)} / 支出 ${formatMoney(m.expense)}">
+              <div class="bar-pair">
+                <div class="bar-col" style="height:${Math.max(3, ih)}px;background:var(--finance);"></div>
+                <div class="bar-col" style="height:${Math.max(3, eh)}px;background:var(--expense);"></div>
+              </div>
+              <span class="bar-label num">${m.label}</span>
+            </div>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // 账单表格
+    const fType = document.getElementById('txFilterType').value;
+    const fAcc = document.getElementById('txFilterAccount').value;
+    const rows = summary.list
+      .filter(t => (!fType || t.type === fType) && (!fAcc || t.accountId === fAcc))
+      .sort((a, b) => b.date.localeCompare(a.date));
+
+    const tableContainer = document.getElementById('txTableContainer');
+    if (!rows.length) {
+      tableContainer.innerHTML = `<div class="empty-state" style="padding:28px 16px;"><p class="empty-title">没有符合搜索条件的账单</p></div>`;
+      return;
+    }
+
+    tableContainer.innerHTML = `
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>日期</th>
+              <th>分类</th>
+              <th>账户</th>
+              <th>备注</th>
+              <th class="text-right">金额</th>
+              <th class="text-right">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(t => {
+              const acc = state.accounts.find(a => a.id === t.accountId);
+              return `<tr>
+                <td class="num">${t.date}</td>
+                <td><span class="badge ${t.type === 'income' ? 'badge-finance' : 'badge-expense'}">${escapeHtml(t.category)}</span></td>
+                <td>${acc ? escapeHtml(acc.name) : '-'}</td>
+                <td style="color:var(--ink-soft)">${escapeHtml(t.note || '-')}</td>
+                <td class="text-right num" style="font-weight:700;color:${t.type === 'income' ? 'var(--finance)' : 'var(--expense)'}">${t.type === 'income' ? '+' : '-'}${formatMoney(t.amount)}</td>
+                <td class="text-right"><button type="button" class="btn btn-danger-ghost" data-del="${t.id}">删除</button></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    bindTwoStepDelete(tableContainer, (id) => {
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      saveState();
+      renderAll();
+    });
+  }
+
+  /* ==================== 4. 经期模块 ==================== */
+  let periodCalYear = new Date().getFullYear();
+  let periodCalMonth = new Date().getMonth();
+  let symptomDate = TODAY;
+  let symFlow = '无';
+  let symPain = '无痛感';
+  let symTags = [];
+
+  // 绑定主页面大姨妈打卡切换事件
+  document.getElementById('symptomPeriodToggle').addEventListener('change', (e) => {
+    togglePeriodDay(symptomDate, e.target.checked);
+  });
+
+  function markPeriodStart(dateStr) {
+    const sorted = getSortedPeriods();
+    const ongoing = sorted.find(p => p.endDate === null);
+    if (ongoing) {
+      alert('当前已有进行中的生理期，请先标记结束日期 🌸');
+      return;
+    }
+    state.periods.push({ id: uid('per'), startDate: dateStr, endDate: null });
+    saveState();
+    renderAll();
+  }
+
+  function markPeriodEnd(dateStr) {
+    const sorted = getSortedPeriods();
+    let target = sorted.find(p => p.endDate === null);
+    if (!target) {
+      target = [...sorted].reverse().find(p => p.startDate <= dateStr);
+    }
+    
+    if (target) {
+      target.endDate = dateStr;
+    } else {
+      state.periods.push({ id: uid('per'), startDate: dateStr, endDate: dateStr });
+    }
+    saveState();
+    renderAll();
+  }
+
+  document.getElementById('periodStartTodayBtn').addEventListener('click', () => markPeriodStart(TODAY));
+  document.getElementById('periodEndTodayBtn').addEventListener('click', () => markPeriodEnd(TODAY));
+
+  document.getElementById('openManualPeriodBtn').addEventListener('click', () => {
+    openModal('补录历史经期', `
+      <form id="manualPeriodForm" class="stack">
+        <div class="form-grid">
+          <div class="field">
+            <label for="mpStart">开始日期</label>
+            <input type="date" id="mpStart" value="${TODAY}" required>
+          </div>
+          <div class="field">
+            <label for="mpEnd">结束日期（未完结可不填）</label>
+            <input type="date" id="mpEnd">
+          </div>
+        </div>
+        <div class="form-error" id="mpErr"></div>
+        <button type="submit" class="btn btn-period">保存</button>
+      </form>
+    `, (body) => {
+      body.querySelector('#manualPeriodForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const s = body.querySelector('#mpStart').value;
+        const en = body.querySelector('#mpEnd').value || null;
+        if (en && en < s) {
+          const err = body.querySelector('#mpErr');
+          err.textContent = '结束时间不能比开始时间早哦';
+          err.classList.add('show');
+          return;
+        }
+        state.periods.push({ id: uid('per'), startDate: s, endDate: en });
+        saveState();
+        closeModal();
+        renderAll();
+      });
+    });
+  });
+
+  document.getElementById('openCycleSettingsBtn').addEventListener('click', () => {
+    openModal('周期参数设置', `
+      <form id="cycleSetForm" class="stack">
+        <div class="form-grid">
+          <div class="field">
+            <label for="setCycleLen">默认周期长度（天）</label>
+            <input type="number" id="setCycleLen" min="18" max="60" value="${state.cycleSettings.defaultCycleLength}" required>
+          </div>
+          <div class="field">
+            <label for="setPeriodLen">默认经期天数（天）</label>
+            <input type="number" id="setPeriodLen" min="1" max="12" value="${state.cycleSettings.defaultPeriodLength}" required>
+          </div>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin:0;">系统会在你记录超过 2 次经期后自动以真实平均数据做推算预测。</p>
+        <button type="submit" class="btn btn-period">保存参数</button>
+      </form>
+    `, (body) => {
+      body.querySelector('#cycleSetForm').addEventListener('submit', e => {
+        e.preventDefault();
+        state.cycleSettings.defaultCycleLength = parseInt(body.querySelector('#setCycleLen').value, 10) || 28;
+        state.cycleSettings.defaultPeriodLength = parseInt(body.querySelector('#setPeriodLen').value, 10) || 5;
+        saveState();
+        closeModal();
+        renderAll();
+      });
+    });
+  });
+
+  document.getElementById('periodCalPrev').addEventListener('click', () => {
+    periodCalMonth--;
+    if (periodCalMonth < 0) { periodCalMonth = 11; periodCalYear--; }
+    renderPeriod();
+  });
+
+  document.getElementById('periodCalNext').addEventListener('click', () => {
+    periodCalMonth++;
+    if (periodCalMonth > 11) { periodCalMonth = 0; periodCalYear++; }
+    renderPeriod();
+  });
+
+  function loadSymptomForDate(dateStr) {
+    symptomDate = dateStr;
+    const data = state.symptoms[dateStr] || { flow: '无', pain: '无痛感', tags: [] };
+    symFlow = data.flow || '无';
+    symPain = data.pain || '无痛感';
+    symTags = [...(data.tags || [])];
+    renderSymptomControls();
+  }
+
+  function renderSymptomControls() {
+    document.getElementById('symptomSelectedDateBadge').textContent = symptomDate;
+    const fWrap = document.getElementById('flowChips');
+    fWrap.innerHTML = FLOW_OPTIONS.map(o => `<button type="button" class="chip ${o === symFlow ? 'selected-period' : ''}" data-v="${o}">${o}</button>`).join('');
+    fWrap.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { symFlow = b.dataset.v; renderSymptomControls(); }));
+
+    const pWrap = document.getElementById('painChips');
+    pWrap.innerHTML = PAIN_OPTIONS.map(o => `<button type="button" class="chip ${o === symPain ? 'selected-period' : ''}" data-v="${o}">${o}</button>`).join('');
+    pWrap.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { symPain = b.dataset.v; renderSymptomControls(); }));
+
+    // 症状卡片，包含自定义症状
+    const sWrap = document.getElementById('symptomTagChips');
+    const symptomsList = [...DEFAULT_SYMPTOM_TAGS, ...state.customSymptomTags];
+    sWrap.innerHTML = symptomsList.map(o => `
+      <button type="button" class="chip ${symTags.includes(o) ? 'selected-period' : ''}" data-v="${escapeHtml(o)}">
+        ${escapeHtml(o)}
+      </button>
+    `).join('');
+
+    sWrap.querySelectorAll('.chip').forEach(b => {
+      b.addEventListener('click', () => {
+        const v = b.dataset.v;
+        symTags = symTags.includes(v) ? symTags.filter(x => x !== v) : [...symTags, v];
+        renderSymptomControls();
+      });
+    });
+  }
+
+  // Pure inline text input to bypass preview iframe prompt block
+  document.getElementById('newSymptomInlineBtn').addEventListener('click', () => {
+    const customVal = document.getElementById('newSymptomInlineInput').value.trim();
+    if (customVal) {
+      if (!DEFAULT_SYMPTOM_TAGS.includes(customVal) && !state.customSymptomTags.includes(customVal)) {
+        state.customSymptomTags.push(customVal);
+      }
+      if (!symTags.includes(customVal)) {
+        symTags.push(customVal);
+      }
+      document.getElementById('newSymptomInlineInput').value = '';
+      saveState();
+      renderSymptomControls();
+    }
+  });
+
+  document.getElementById('symptomForm').addEventListener('submit', e => {
+    e.preventDefault();
+    state.symptoms[symptomDate] = {
+      flow: symFlow,
+      pain: symPain,
+      tags: [...symTags]
+    };
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById('clearSymptomBtn').addEventListener('click', () => {
+    delete state.symptoms[symptomDate];
+    saveState();
+    loadSymptomForDate(symptomDate);
+    renderAll();
+  });
+
+  function renderPeriod() {
+    const info = getCycleAnalytics();
+
+    document.getElementById('periodKpiCards').innerHTML = `
+      <div class="status-card">
+        <div class="status-label"><span>平均周期长度</span><span class="badge badge-period">健康分析</span></div>
+        <div class="status-value num">${info.avgCycle} 天</div>
+        <div class="status-sub">${info.sorted.length >= 2 ? '根据历史实际估算' : '使用默认设置值'}</div>
+      </div>
+      <div class="status-card">
+        <div class="status-label"><span>平均经期长度</span><span class="badge badge-neutral">经期天数</span></div>
+        <div class="status-value num">${info.avgPeriod} 天</div>
+        <div class="status-sub">${info.hasHistory ? `已成功记录 ${info.sorted.length} 次` : '暂无历史数据'}</div>
+      </div>
+      <div class="status-card">
+        <div class="status-label"><span>预测下次来潮</span><span class="badge badge-ovulation">智能预测</span></div>
+        <div class="status-value num" style="font-size: 20px;">${info.nextStart || '待添加记录'}</div>
+        <div class="status-sub">${info.ovulationDay ? `预测排卵日：${info.ovulationDay}` : '添加记录后可预测'}</div>
+      </div>
+    `;
+
+    const alerts = [];
+    if (info.isPmsWindow) {
+      alerts.push(`<div class="alert-box alert-period"><span>🌸</span><div><strong>经前温和关怀（PMS 期）：</strong>距离下次经期大概还有 ${info.daysUntilNext} 天，多关爱自己，放松心情。</div></div>`);
+    }
+    if (info.anomalyWarning) {
+      alerts.push(`<div class="alert-box alert-warn"><span>⚠️</span><div><strong>周期提示：</strong>${info.anomalyWarning}</div></div>`);
+    }
+    document.getElementById('periodHealthAlerts').innerHTML = alerts.join('');
+
+    // 经期月历
+    document.getElementById('periodCalTitle').textContent = `${periodCalYear}年${periodCalMonth + 1}月`;
+    const firstDay = new Date(periodCalYear, periodCalMonth, 1).getDay();
+    const daysInMonth = new Date(periodCalYear, periodCalMonth + 1, 0).getDate();
+
+    const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+    let calHtml = weekdays.map(w => `<div class="cal-weekday">${w}</div>`).join('');
+    for (let i = 0; i < firstDay; i++) calHtml += '<div class="cal-cell empty"></div>';
+
+    const predEnd = info.nextStart ? addDays(info.nextStart, info.avgPeriod - 1) : null;
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${periodCalYear}-${String(periodCalMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      let cls = '';
+
+      const isActual = info.sorted.some(p => {
+        const end = p.endDate || addDays(p.startDate, info.avgPeriod - 1);
+        return dateStr >= p.startDate && dateStr <= end;
+      });
+
+      if (isActual) cls = 'p-actual';
+      else if (info.nextStart && dateStr >= info.nextStart && dateStr <= predEnd) cls = 'p-predicted';
+      else if (info.ovulationDay && dateStr === info.ovulationDay) cls = 'p-ovulation';
+      else if (info.fertileStart && dateStr >= info.fertileStart && dateStr <= info.fertileEnd) cls = 'p-fertile';
+
+      const hasSym = Boolean(state.symptoms[dateStr]);
+      calHtml += `
+        <button type="button" class="cal-cell num ${cls} ${dateStr === TODAY ? 'today' : ''} ${dateStr === symptomDate ? 'selected' : ''}" data-pdate="${dateStr}">
+          <span>${d}</span>
+          <span class="cal-dots">${hasSym ? '<span class="cal-dot" style="background:var(--period)"></span>' : ''}</span>
+        </button>
+      `;
+    }
+
+    const gridEl = document.getElementById('periodCalGrid');
+    gridEl.innerHTML = calHtml;
+    gridEl.querySelectorAll('[data-pdate]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        loadSymptomForDate(btn.dataset.pdate);
+        renderPeriod();
+      });
+    });
+
+    // 绑定大姨妈标记勾选状态
+    const isTodayPeriodChecked = info.sorted.some(p => {
+      const end = p.endDate || p.startDate;
+      return symptomDate >= p.startDate && symptomDate <= end;
+    });
+    document.getElementById('symptomPeriodToggle').checked = isTodayPeriodChecked;
+
+    renderSymptomControls();
+
+    // 生理记录明细表
+    const histEl = document.getElementById('periodHistoryContainer');
+    if (!info.sorted.length) {
+      histEl.innerHTML = `<div class="empty-state" style="padding:28px 16px;"><p class="empty-title">暂无生理期历史数据</p><p class="empty-desc">点选今天大姨妈来啦或者通过补录来丰富推算预测精度 🌸</p></div>`;
+      return;
+    }
+
+    const desc = [...info.sorted].reverse();
+    histEl.innerHTML = `
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>来潮开始日期</th>
+              <th>离去结束日期</th>
+              <th>持续天数</th>
+              <th>周期长度(距上次)</th>
+              <th class="text-right">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${desc.map(p => {
+              const idx = info.sorted.findIndex(x => x.id === p.id);
+              const len = p.endDate ? (diffDays(p.startDate, p.endDate) + 1) + ' 天' : '进行中';
+              const gap = idx > 0 ? diffDays(info.sorted[idx - 1].startDate, p.startDate) + ' 天' : '-';
+              return `<tr>
+                <td class="num">${p.startDate}</td>
+                <td class="num">${p.endDate || '-'}</td>
+                <td class="num">${len}</td>
+                <td class="num">${gap}</td>
+                <td class="text-right"><button type="button" class="btn btn-danger-ghost btn-sm" data-del="${p.id}">删除</button></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    bindTwoStepDelete(histEl, (id) => {
+      state.periods = state.periods.filter(p => p.id !== id);
+      saveState();
+      renderAll();
+    });
+  }
+
+  /* ==================== 5. 习惯打卡追踪模块 ==================== */
+  // New beautiful custom habit creator Emojis & Color options
+  const HABIT_EMOJIS = ['💧', '🐱', '📚', '🏃', '🧘', '💊', '🌙', '🍎', '🍳', '🧹', '🚶', '🎵', '✍️', '🦷', '🥦', '🤑', '🪴', '🔋', '🧸'];
+  const HABIT_THEMES = [
+    { name: '治愈蓝', color: '#6ba3ee' },
+    { name: '元气粉', color: '#ff8e7a' },
+    { name: '森林绿', color: '#4fa087' },
+    { name: '浪漫玫瑰', color: '#ec7391' },
+    { name: '活力橙', color: '#f0a358' },
+    { name: '梦幻紫', color: '#9d7fe3' },
+    { name: '柠檬黄', color: '#f5cb42' },
+    { name: '复古桃', color: '#d66b81' },
+    { name: '极客灰', color: '#788896' }
+  ];
+
+  document.getElementById('addHabitBtn').addEventListener('click', () => {
+    openModal('新建我的每日习惯目标', `
+      <form id="newHabitForm" class="stack">
+        <div class="field">
+          <label for="hName">习惯名称</label>
+          <input type="text" id="hName" placeholder="例如：背单词、早起喝水、冥想..." required>
+        </div>
+        <div class="field">
+          <label>选择可爱打卡图标</label>
+          <div class="chip-group" id="habitIconChips" style="max-height:110px; overflow-y:auto; padding:6px; border:1px solid var(--border); border-radius:12px; background:rgba(255,255,255,0.4);">
+            <!-- Render emojis as clickable tags -->
+          </div>
+        </div>
+        <div class="field">
+          <label>选择主题色</label>
+          <div class="chip-group" id="habitColorChips">
+            <!-- Render color swatches -->
+          </div>
+        </div>
+        <button type="submit" class="btn btn-habit">确认创建</button>
+      </form>
+    `, (body) => {
+      let selectedEmoji = HABIT_EMOJIS[0];
+      let selectedColor = HABIT_THEMES[0].color;
+
+      const renderEmojiSelector = () => {
+        body.querySelector('#habitIconChips').innerHTML = HABIT_EMOJIS.map(e => `
+          <button type="button" class="chip ${e === selectedEmoji ? 'selected' : ''}" style="font-size:18px; padding:6px 12px; min-width:44px; justify-content:center;" data-emoji="${e}">${e}</button>
+        `).join('');
+        body.querySelectorAll('#habitIconChips button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedEmoji = btn.dataset.emoji;
+            renderEmojiSelector();
+          });
+        });
+      };
+      renderEmojiSelector();
+
+      const renderColorSelector = () => {
+        body.querySelector('#habitColorChips').innerHTML = HABIT_THEMES.map(t => `
+          <button type="button" class="chip ${t.color === selectedColor ? 'selected-color' : ''}" style="border-left: 6px solid ${t.color};" data-col="${t.color}">${t.name}</button>
+        `).join('');
+        body.querySelectorAll('#habitColorChips button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedColor = btn.dataset.col;
+            renderColorSelector();
+          });
+        });
+      };
+      renderColorSelector();
+
+      body.querySelector('#newHabitForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = body.querySelector('#hName').value.trim();
+        if (name) {
+          state.habits.push({
+            id: uid('h'),
+            name,
+            icon: selectedEmoji,
+            color: selectedColor,
+            history: [],
+            createdAt: TODAY
+          });
+          saveState();
+          closeModal();
+          renderAll();
+        }
+      });
+    });
+  });
+
+  // Click habit to view monthly review and detailed logs modal
+  function showHabitDetailModal(habitId, viewYear, viewMonth) {
+    const habit = state.habits.find(h => h.id === habitId);
+    if (!habit) return;
+
+    if (viewYear === undefined || viewMonth === undefined) {
+      const now = new Date();
+      viewYear = now.getFullYear();
+      viewMonth = now.getMonth();
+    }
+
+    const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+
+    // Stats
+    const totalCompletions = habit.history.length;
+    const thisMonthPrefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
+    const completionsThisMonth = habit.history.filter(d => d.startsWith(thisMonthPrefix)).length;
+    const completionRate = daysInMonth > 0 ? Math.round((completionsThisMonth / daysInMonth) * 100) : 0;
+
+    // Consecutive streak calculation
+    let streak = 0;
+    let checkDate = TODAY;
+    while (habit.history.includes(checkDate)) {
+      streak++;
+      checkDate = addDays(checkDate, -1);
+    }
+
+    // Absolute best streak in history
+    let maxStreak = 0;
+    let curStreak = 0;
+    const sortedDates = [...new Set(habit.history)].sort();
+    if (sortedDates.length > 0) {
+      let prevD = null;
+      sortedDates.forEach(dStr => {
+        if (prevD === null) {
+          curStreak = 1;
+        } else {
+          const gap = diffDays(prevD, dStr);
+          if (gap === 1) {
+            curStreak++;
+          } else if (gap > 1) {
+            if (curStreak > maxStreak) maxStreak = curStreak;
+            curStreak = 1;
+          }
+        }
+        prevD = dStr;
+      });
+      if (curStreak > maxStreak) maxStreak = curStreak;
+    }
+
+    const modalTitle = `${habit.icon} ${habit.name} - 习惯打卡详情回看`;
+    const calendarTitle = `${viewYear}年${viewMonth + 1}月`;
+
+    // Render calendar grid html
+    let calGridHtml = weekdays.map(w => `<div class="cal-weekday" style="font-size:11px;">${w}</div>`).join('');
+    for (let i = 0; i < firstDay; i++) calGridHtml += '<div class="cal-cell empty" style="min-height:36px;"></div>';
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const done = habit.history.includes(dateStr);
+      const cellBgStyle = done ? `background:${habit.color}; color:#fff; border-color:${habit.color}; font-weight:700;` : '';
+      calGridHtml += `
+        <div class="cal-cell num" style="min-height:36px; aspect-ratio:1/0.9; justify-content:center; ${cellBgStyle}">
+          <span>${d}</span>
+          ${done ? '<span style="font-size:9px; margin-top:-2px;">🐾</span>' : ''}
+        </div>
+      `;
+    }
+
+    const modalHtml = `
+      <div class="stack" style="gap:16px;">
+        <!-- KPI Dashboard inside modal -->
+        <div class="grid grid-3" style="gap:10px;">
+          <div class="card-soft" style="text-align:center; padding:10px;">
+            <span style="font-size:11px; color:var(--muted); display:block;">本月已打卡</span>
+            <strong class="num" style="font-size:18px; color:${habit.color};">${completionsThisMonth} 天</strong>
+          </div>
+          <div class="card-soft" style="text-align:center; padding:10px;">
+            <span style="font-size:11px; color:var(--muted); display:block;">本月打卡完成度</span>
+            <strong class="num" style="font-size:18px; color:${habit.color};">${completionRate}%</strong>
+          </div>
+          <div class="card-soft" style="text-align:center; padding:10px;">
+            <span style="font-size:11px; color:var(--muted); display:block;">当前连击</span>
+            <strong class="num" style="font-size:18px; color:#ff8e7a;">🔥 ${streak} 天</strong>
+          </div>
+        </div>
+
+        <div class="grid grid-2" style="gap:10px;">
+          <div class="card-soft" style="text-align:center; padding:10px;">
+            <span style="font-size:11px; color:var(--muted); display:block;">历史最长连击</span>
+            <strong class="num" style="font-size:16px;">🏆 ${maxStreak} 天</strong>
+          </div>
+          <div class="card-soft" style="text-align:center; padding:10px;">
+            <span style="font-size:11px; color:var(--muted); display:block;">累计总完成</span>
+            <strong class="num" style="font-size:16px;">✨ ${totalCompletions} 次</strong>
+          </div>
+        </div>
+
+        <!-- Mini Calendar Section -->
+        <div style="border-top:1px dashed var(--border); padding-top:14px; margin-top:4px;">
+          <div class="row-between" style="margin-bottom:10px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="modalCalPrevMonth" style="padding:4px 8px; font-size:12px;">◀ 上个月</button>
+            <strong style="font-size:14px; color:var(--ink);">${calendarTitle}</strong>
+            <button type="button" class="btn btn-secondary btn-sm" id="modalCalNextMonth" style="padding:4px 8px; font-size:12px;">下个月 ▶</button>
+          </div>
+          <div class="cal-grid" style="gap:4px;">
+            ${calGridHtml}
+          </div>
+        </div>
+
+        <div style="text-align:right;">
+          <button type="button" class="btn btn-primary btn-sm" id="closeHabitDetailBtn" style="padding:6px 16px;">关闭</button>
+        </div>
+      </div>
+    `;
+
+    openModal(modalTitle, modalHtml, (body) => {
+      body.querySelector('#closeHabitDetailBtn').addEventListener('click', closeModal);
+      
+      body.querySelector('#modalCalPrevMonth').addEventListener('click', () => {
+        let prevM = viewMonth - 1;
+        let prevY = viewYear;
+        if (prevM < 0) {
+          prevM = 11;
+          prevY--;
+        }
+        closeModal();
+        showHabitDetailModal(habitId, prevY, prevM);
+      });
+
+      body.querySelector('#modalCalNextMonth').addEventListener('click', () => {
+        let nextM = viewMonth + 1;
+        let nextY = viewYear;
+        if (nextM > 11) {
+          nextM = 0;
+          nextY++;
+        }
+        closeModal();
+        showHabitDetailModal(habitId, nextY, nextM);
+      });
+    });
+  }
+
+  function renderHabits() {
+    const container = document.getElementById('habitsListContainer');
+    
+    // Calculate Stats for Achievement Board
+    let totalCompletions = 0;
+    let maxStreak = 0;
+    let rateSum = 0;
+
+    state.habits.forEach(h => {
+      totalCompletions += h.history.length;
+      
+      // Current streak
+      let streak = 0;
+      let checkDate = TODAY;
+      while (h.history.includes(checkDate)) {
+        streak++;
+        checkDate = addDays(checkDate, -1);
+      }
+      if (streak > maxStreak) maxStreak = streak;
+
+      // Monthly rate
+      const thisMonthPrefix = TODAY.slice(0, 7);
+      const completionsThisMonth = h.history.filter(d => d.startsWith(thisMonthPrefix)).length;
+      const currentDayNum = new Date().getDate();
+      const monthlyRate = currentDayNum > 0 ? Math.round((completionsThisMonth / currentDayNum) * 100) : 0;
+      rateSum += monthlyRate;
+    });
+
+    const avgRate = state.habits.length > 0 ? Math.round(rateSum / state.habits.length) : 0;
+    
+    // Render Stats Board
+    document.getElementById('habitsOverallRate').textContent = `平均打卡完成度: ${avgRate}%`;
+    document.getElementById('habitsStatsRow').innerHTML = `
+      <div class="card-soft" style="text-align: center;">
+        <span style="font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase;">累计打卡总次数</span>
+        <div class="num" style="font-size: 20px; font-weight: 800; color: var(--habit); margin-top: 4px;">${totalCompletions} 次</div>
+      </div>
+      <div class="card-soft" style="text-align: center;">
+        <span style="font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase;">最长连击纪录</span>
+        <div class="num" style="font-size: 20px; font-weight: 800; color: #ff8e7a; margin-top: 4px;">🔥 ${maxStreak} 天</div>
+      </div>
+      <div class="card-soft" style="text-align: center;">
+        <span style="font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase;">当前习惯目标</span>
+        <div class="num" style="font-size: 20px; font-weight: 800; color: var(--finance); margin-top: 4px;">${state.habits.length} 项</div>
+      </div>
+    `;
+
+    if (!state.habits.length) {
+      container.innerHTML = `
+        <div class="empty-state" style="grid-column: 1 / -1; margin-top: var(--space-4);">
+          <span class="empty-icon">🐾</span>
+          <p class="empty-title">暂无打卡习惯</p>
+          <p class="empty-desc">点击右上角「新建打卡习惯」按钮，立下属于您的新目标 🐾</p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = state.habits.map(h => {
+      const checked = h.history.includes(TODAY);
+      
+      // 连续坚持天数
+      let streak = 0;
+      let checkDate = TODAY;
+      while (h.history.includes(checkDate)) {
+        streak++;
+        checkDate = addDays(checkDate, -1);
+      }
+
+      const thisMonthPrefix = TODAY.slice(0, 7);
+      const completionsThisMonth = h.history.filter(d => d.startsWith(thisMonthPrefix)).length;
+      const currentDayNum = new Date().getDate();
+      const monthlyRate = currentDayNum > 0 ? Math.round((completionsThisMonth / currentDayNum) * 100) : 0;
+
+      // 生成最近 7 天的连击点
+      let dotsHtml = '';
+      for (let i = 6; i >= 0; i--) {
+        const dateKey = addDays(TODAY, -i);
+        const done = h.history.includes(dateKey);
+        const displayLabel = i === 0 ? '今' : dateKey.slice(8);
+        dotsHtml += `
+          <div style="text-align:center; font-size:10px;">
+            <div class="habit-dot-day ${done ? 'done' : ''}" style="${done ? `background:${h.color}` : ''}"></div>
+            <span style="color:var(--muted); font-size:9px; display:block; margin-top:2px;">${displayLabel}</span>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="habit-card ${checked ? 'checked' : ''}" style="border-left: 5px solid ${h.color}">
+          <div class="habit-info" style="cursor:pointer;" data-detailid="${h.id}" title="点击查看历史月度分析/回看">
+            <button class="habit-icon-btn" style="background:${h.color}1e; color:${h.color}" data-clickid="${h.id}">
+              ${h.icon}
+            </button>
+            <div>
+              <strong style="font-size:14px; color:var(--ink);">${escapeHtml(h.name)}</strong>
+              <div class="habit-streak">🔥 连击 ${streak} 天 · 📊 月完成率 ${monthlyRate}%</div>
+              <div style="font-size:11px; color:var(--muted); margin-top:1px;">✨ 累计打卡 ${h.history.length} 次 <span style="color:${h.color}; font-weight:700;">[点击看详情]</span></div>
+              <div class="habit-dot-history">${dotsHtml}</div>
+            </div>
+          </div>
+          <div class="row" style="gap:8px;">
+            <button class="habit-action-check" data-checkid="${h.id}" style="${checked ? `background:${h.color}; border-color:${h.color}; color:#fff;` : ''}">
+              🐾
+            </button>
+            <button class="btn btn-danger-ghost btn-sm" data-delhabit="${h.id}">删除</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Click triggers modal detail view
+    container.querySelectorAll('[data-detailid]').forEach(elem => {
+      elem.addEventListener('click', (e) => {
+        // Prevent click if clicking the icon button itself as secondary triggers
+        if (e.target.closest('button')) return;
+        showHabitDetailModal(elem.dataset.detailid);
+      });
+    });
+
+    container.querySelectorAll('[data-clickid]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        showHabitDetailModal(btn.dataset.clickid);
+      });
+    });
+
+    container.querySelectorAll('[data-checkid]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const hid = btn.dataset.checkid;
+        const habit = state.habits.find(h => h.id === hid);
+        if (habit) {
+          if (habit.history.includes(TODAY)) {
+            habit.history = habit.history.filter(d => d !== TODAY);
+          } else {
+            habit.history.push(TODAY);
+          }
+          saveState();
+          renderAll();
+        }
+      });
+    });
+
+    container.querySelectorAll('[data-delhabit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.classList.contains('confirming')) {
+          const hid = btn.dataset.delhabit;
+          state.habits = state.habits.filter(h => h.id !== hid);
+          saveState();
+          renderAll();
+        } else {
+          btn.classList.add('confirming');
+          btn.textContent = '确认?';
+          setTimeout(() => {
+            if (btn.isConnected) {
+              btn.classList.remove('confirming');
+              btn.textContent = '删除';
+            }
+          }, 3000);
+        }
+      });
+    });
+  }
+
+  /* ==================== 6. 生活日历 ==================== */
+  let uniCalYear = new Date().getFullYear();
+  let uniCalMonth = new Date().getMonth();
+  let uniSelectedDate = TODAY;
+
+  document.getElementById('unifiedCalPrev').addEventListener('click', () => {
+    uniCalMonth--;
+    if (uniCalMonth < 0) { uniCalMonth = 11; uniCalYear--; }
+    renderInsights();
+  });
+
+  document.getElementById('unifiedCalNext').addEventListener('click', () => {
+    uniCalMonth++;
+    if (uniCalMonth > 11) { uniCalMonth = 0; uniCalYear++; }
+    renderInsights();
+  });
+
+  function renderInsights() {
+    document.getElementById('unifiedCalTitle').textContent = `${uniCalYear}年${uniCalMonth + 1}月`;
+    document.getElementById('unifiedDateBadge').textContent = uniSelectedDate;
+
+    const firstDay = new Date(uniCalYear, uniCalMonth, 1).getDay();
+    const daysInMonth = new Date(uniCalYear, uniCalMonth + 1, 0).getDate();
+    const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+    const info = getCycleAnalytics();
+
+    let calHtml = weekdays.map(w => `<div class="cal-weekday">${w}</div>`).join('');
+    for (let i = 0; i < firstDay; i++) calHtml += '<div class="cal-cell empty"></div>';
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${uniCalYear}-${String(uniCalMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const hasDiary = state.diary.some(x => x.date === dateStr);
+      const hasTx = state.transactions.some(x => x.date === dateStr);
+      const hasPeriod = Boolean(state.symptoms[dateStr]) || info.sorted.some(p => {
+        const end = p.endDate || addDays(p.startDate, info.avgPeriod - 1);
+        return dateStr >= p.startDate && dateStr <= end;
+      });
+      const hasHabit = state.habits.some(h => h.history.includes(dateStr));
+
+      calHtml += `
+        <button type="button" class="cal-cell num ${dateStr === TODAY ? 'today' : ''} ${dateStr === uniSelectedDate ? 'selected' : ''}" data-udate="${dateStr}">
+          <span>${d}</span>
+          <span class="cal-dots">
+            ${hasDiary ? '<span class="cal-dot" style="background:var(--diary)"></span>' : ''}
+            ${hasTx ? '<span class="cal-dot" style="background:var(--finance)"></span>' : ''}
+            ${hasPeriod ? '<span class="cal-dot" style="background:var(--period)"></span>' : ''}
+            ${hasHabit ? '<span class="cal-dot" style="background:var(--habit)"></span>' : ''}
+          </span>
+        </button>
+      `;
+    }
+
+    const uGrid = document.getElementById('unifiedCalGrid');
+    uGrid.innerHTML = calHtml;
+    uGrid.querySelectorAll('[data-udate]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        uniSelectedDate = btn.dataset.udate;
+        renderInsights();
+      });
+    });
+
+    // 当日生活全景（没有记录的话隐藏相关卡片）
+    const dayDiary = state.diary.filter(d => d.date === uniSelectedDate);
+    const dayTx = state.transactions.filter(t => t.date === uniSelectedDate);
+    const daySym = state.symptoms[uniSelectedDate];
+    const phase = getCyclePhaseForDate(uniSelectedDate);
+    const dayHabits = state.habits.filter(h => h.history.includes(uniSelectedDate));
+    const detailEl = document.getElementById('unifiedDayDetail');
+
+    let totalBlocks = 0;
+    let detailHtml = '';
+
+    // 1. 生理周期模块：仅在有对应生理周期标签或记录了身体症状时显示
+    if (phase || daySym) {
+      totalBlocks++;
+      detailHtml += `
+        <div class="card-soft">
+          <div class="row-between" style="margin-bottom:6px;">
+            <strong style="font-size:13px;color:var(--period);">🌸 生理状态</strong>
+            ${phase ? `<span class="badge badge-period">${phase.label}</span>` : ''}
+          </div>
+          ${daySym ? `<div class="chip-group" style="gap:5px;">
+            ${daySym.flow && daySym.flow !== '无' ? `<span class="badge badge-period">经量：${daySym.flow}</span>` : ''}
+            ${daySym.pain && daySym.pain !== '无痛感' ? `<span class="badge badge-period">痛经：${daySym.pain}</span>` : ''}
+            ${(daySym.tags || []).map(t => `<span class="badge badge-neutral">${escapeHtml(t)}</span>`).join('')}
+          </div>` : `<div style="font-size:12px;color:var(--muted);">当日未记录具体生理症状</div>`}
+        </div>
+      `;
+    }
+
+    // 2. 记账模块：仅在有消费/记账记录时显示
+    if (dayTx.length > 0) {
+      totalBlocks++;
+      const dayExp = dayTx.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
+      detailHtml += `
+        <div class="card-soft">
+          <div class="row-between" style="margin-bottom:6px;">
+            <strong style="font-size:13px;color:var(--finance);">💰 当日收支账目</strong>
+            <strong class="num" style="font-size:13px;color:var(--expense);">支出：${formatMoney(dayExp)}</strong>
+          </div>
+          <div class="stack" style="gap:5px;">
+            ${dayTx.map(t => `<div class="row-between" style="font-size:13px;">
+              <span>${escapeHtml(t.category)}${t.note ? ' · ' + escapeHtml(t.note) : ''}</span>
+              <span class="num" style="font-weight:600;color:${t.type === 'income' ? 'var(--finance)' : 'var(--expense)'}">${t.type === 'income' ? '+' : '-'}${formatMoney(t.amount)}</span>
+            </div>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // 3. 日记模块：仅在写了日记时显示
+    if (dayDiary.length > 0) {
+      totalBlocks++;
+      detailHtml += `
+        <div class="card-soft">
+          <strong style="font-size:13px;color:var(--diary);display:block;margin-bottom:6px;">📖 当日日记记录</strong>
+          ${dayDiary.map(d => {
+            const m = getMoodById(d.mood);
+            return `<div style="font-size:13px;margin-bottom:6px; border-bottom:1px dashed var(--border); padding-bottom:6px; last-child {border:none;}">
+              <span class="badge badge-diary" style="margin-right:6px;">${m ? m.emoji + ' ' + m.label : ''}</span>
+              <span>${escapeHtml(d.content || '仅心情打卡')}</span>
+              ${d.photo ? `<img src="${d.photo}" class="diary-photo" style="max-height:100px; display:block; margin-top:4px;">` : ''}
+            </div>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // 4. 习惯打卡部分：仅在有完成目标时显示
+    if (dayHabits.length > 0) {
+      totalBlocks++;
+      detailHtml += `
+        <div class="card-soft">
+          <strong style="font-size:13px;color:var(--habit);display:block;margin-bottom:6px;">🐾 已完成习惯打卡</strong>
+          <div class="chip-group" style="gap:6px;">
+            ${dayHabits.map(h => `<span class="badge badge-habit">${h.icon} ${escapeHtml(h.name)}</span>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // 如果全部为空，则展示温馨的无打卡空状态
+    if (totalBlocks === 0) {
+      detailEl.innerHTML = `
+        <div class="empty-state" style="padding:40px 16px;">
+          <span class="empty-icon">🐱💤</span>
+          <p class="empty-title">空白的一天</p>
+          <p class="empty-desc">这一天是空白的，静静享受了美好惬意的时光 🐾</p>
+        </div>
+      `;
+    } else {
+      detailEl.innerHTML = detailHtml;
+    }
+  }
+
+  /* ==================== 💾 数据导入导出备份逻辑 ==================== */
+  document.getElementById('exportDataBtn').addEventListener('click', () => {
+    try {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `生活手帐备份_${toDateStr(new Date())}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+      alert('数据备份文件生成并开始下载！若由于 iframe 沙箱限制未弹出，请使用「复制备份代码文本」一键保存 🐾');
+    } catch (err) {
+      alert('生成文件备份失败，推荐使用右侧的复制文本按钮进行物理备份 🐾');
+    }
+  });
+
+  document.getElementById('copyDataBtn').addEventListener('click', () => {
+    try {
+      const jsonStr = JSON.stringify(state);
+      navigator.clipboard.writeText(jsonStr).then(() => {
+        alert('🎉 备份数据文本代码已成功复制到您的剪贴板！您可以粘贴到自己的记事本、备忘录或微信中留存，防丢安全感拉满 🐾');
+      }).catch(() => {
+        const txtArea = document.createElement('textarea');
+        txtArea.value = jsonStr;
+        document.body.appendChild(txtArea);
+        txtArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(txtArea);
+        alert('🎉 备份数据文本代码已成功复制到剪贴板！(使用系统兼容方案)');
+      });
+    } catch (err) {
+      alert('备份文本复制失败，请尝试导出备份文件方式。');
+    }
+  });
+
+  document.getElementById('importFileInput').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        if (parsed && (parsed.diary || parsed.transactions || parsed.periods || parsed.habits)) {
+          state = Object.assign(defaultState(), parsed);
+          saveState();
+          alert('🎉 恭喜！手帐数据从备份文件中成功恢复加载！');
+          renderAll();
+        } else {
+          alert('文件内容非手帐备份格式，解析失败 ⚠️');
+        }
+      } catch (err) {
+        alert('解析文件出错，请确保是正确的 .json 手帐备份文件 ⚠️');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = ''; // Reset input
+  });
+
+  document.getElementById('pasteImportBtn').addEventListener('click', () => {
+    const rawInput = prompt('请在此粘贴您以前复制的数据备份代码文本：');
+    if (rawInput && rawInput.trim()) {
+      try {
+        const parsed = JSON.parse(rawInput.trim());
+        if (parsed && (parsed.diary || parsed.transactions || parsed.periods || parsed.habits)) {
+          state = Object.assign(defaultState(), parsed);
+          saveState();
+          alert('🎉 恭喜！手帐数据从备份文本中成功恢复加载！');
+          renderAll();
+        } else {
+          alert('粘贴的内容非有效的手帐备份格式，恢复失败 ⚠️');
+        }
+      } catch (err) {
+        alert('无法解析您输入的文本，请确保复制了完整的备份代码 ⚠️');
+      }
+    }
+  });
+
+  /* ==================== 全局渲染 ==================== */
+  function renderAll() {
+    renderDashboard();
+    if (currentView === 'diary') renderDiary();
+    if (currentView === 'finance') renderFinance();
+    if (currentView === 'period') renderPeriod();
+    if (currentView === 'habits') renderHabits();
+    if (currentView === 'insights') renderInsights();
+  }
+
+  loadSymptomForDate(TODAY);
+  renderAll();
+})();
+</script>
+</body>
+</html>
